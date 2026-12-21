@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { ArrowLeft, ArrowUpRight, Copy, Gamepad2, MonitorPlay, Plus, Smartphone, Sparkles, Users, Wifi, Crown, Send } from 'lucide-react';
 
 type Player = { name: string; score: number };
