@@ -50,7 +50,7 @@ export default function App() {
         setRound(state.round);
         setAnswers(state.answers);
         setError('');
-        if (joined && playerId && state.answers.some(item => item.playerId === playerId)) setSubmitted(true);
+        if (joined && playerId) setSubmitted(state.answers.some(item => item.playerId === playerId));
       } catch (err) {
         if (active) setError(err instanceof Error ? err.message : 'Ошибка подключения.');
       }
@@ -182,7 +182,7 @@ export default function App() {
         </> : <>
           <div className="prompt-card"><span className="step-number">ИГРА 01 · ДОПОЛНИ ФРАЗУ · РАУНД {round+1}</span><h2>{roomState?.prompt || prompts[round % prompts.length]}</h2><p>Ответы игроков появятся здесь автоматически.</p></div>
           <div className="answers-list">{answers.length ? answers.map((item,i)=><div className="answer-tile" key={item.playerId}><span>{item.playerName.toUpperCase()}</span>{item.text}</div>) : <p className="empty-players">Пока никто не отправил ответ.</p>}</div>
-          {phase === 'results' && <button className="primary-button full-button" onClick={nextRound} disabled={busy}>{busy ? 'Загружаем…' : 'Следующий раунд'} <ArrowUpRight size={18}/></button>}
+          <button className="primary-button full-button" onClick={nextRound} disabled={busy}>{busy ? 'Загружаем…' : phase === 'results' ? 'Следующий раунд' : 'Завершить раунд'} <ArrowUpRight size={18}/></button>
         </>}
         {error && <p className="success-note">{error}</p>}
         <p className="prototype-note">Комната работает через интернет. Игроки подключаются по коду, а список участников и ответы обновляются автоматически.</p>
