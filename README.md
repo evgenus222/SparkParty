@@ -25,3 +25,17 @@ npm install
 npm run dev
 npm run build
 ```
+
+
+## Realtime backend (Cloudflare Durable Objects)
+
+The room API is in `worker/index.ts`. Each room is stored in its own Durable Object. The API supports room creation, joining, room-state reads, starting a round, submitting answers and advancing rounds.
+
+### Deploy the Worker
+
+1. Install dependencies: `npm install`.
+2. Log in to Cloudflare from a terminal: `npx wrangler login`.
+3. Deploy: `npm run deploy:worker`.
+4. Wrangler prints the Worker URL (for example, `https://spark-party-realtime.<your-subdomain>.workers.dev`).
+
+The frontend still needs to be configured with this deployed Worker URL before public phone connections can work. Do not share the host token; it is returned only to the browser that created the room.
