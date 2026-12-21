@@ -171,3 +171,29 @@ button.fibbage-option:hover:not(:disabled){transform:translateY(-2px);border-col
 .fibbage-scores>div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;border:1px solid rgba(205,174,244,.16);border-radius:13px;background:rgba(255,255,255,.035);color:#f4ebff}
 .fibbage-scores strong{color:#d9b6ff;font-size:18px;font-variant-numeric:tabular-nums}
 @media(min-width:720px){.fibbage-options{grid-template-columns:1fr 1fr}.fibbage-option{min-height:72px;padding:16px 18px}}
+
+/* Devil's Advocate: comic courtroom show */
+.lawyer-card{position:relative;overflow:hidden;border-color:rgba(255,178,82,.28);background:linear-gradient(135deg,rgba(255,177,76,.13),rgba(133,79,164,.13)),rgba(255,255,255,.025)}
+.lawyer-card .step-number{color:#ffc36f}
+.lawyer-stamp{display:inline-flex;align-items:center;justify-content:center;margin:10px 0;padding:8px 15px;border:3px solid #ff7777;border-radius:8px;color:#ff8585;font-size:19px;font-weight:1000;letter-spacing:2px;transform:rotate(-7deg);text-shadow:0 2px rgba(0,0,0,.15)}
+.lawyer-phrase{margin:12px 0;padding:15px 17px;border:1px dashed rgba(255,192,112,.55);border-radius:14px;background:rgba(255,184,91,.09);color:#ffe0ad;font-size:16px;font-weight:800;line-height:1.5}
+.lawyer-live-speech{position:relative;margin:18px 0;padding:22px;border:1px solid rgba(255,190,103,.35);border-radius:22px;background:linear-gradient(145deg,#29203b,#1c1a2c 68%,#33233a);box-shadow:0 18px 50px rgba(0,0,0,.24);overflow:hidden}
+.lawyer-live-speech:before{content:"§";position:absolute;right:13px;top:-30px;color:rgba(255,192,112,.08);font-family:Georgia,serif;font-size:150px;pointer-events:none}
+.lawyer-live-speech.host{padding:clamp(24px,4vw,42px);min-height:250px}
+.lawyer-speech-head{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:13px;border-bottom:1px solid rgba(255,255,255,.12);color:#ffc779;font-size:10px;font-weight:900;letter-spacing:1.6px}
+.lawyer-speech-head b{color:#fff;font-size:15px;letter-spacing:0}
+.lawyer-live-speech>p{position:relative;z-index:1;margin:20px 0 8px;color:#fff8ed;font-size:clamp(18px,2.6vw,27px);font-weight:650;line-height:1.65;white-space:pre-wrap}
+.lawyer-surprise{position:relative;z-index:2;margin:20px -8px 0;padding:17px 16px;border:2px solid #ffbd65;border-radius:16px;background:linear-gradient(100deg,#ffbd65,#ff806d);color:#321e2a;font-size:clamp(16px,2.5vw,22px);font-weight:1000;line-height:1.35;text-align:center;box-shadow:0 8px 28px rgba(255,142,91,.24);animation:lawyer-pop .28s cubic-bezier(.2,1.4,.4,1)}
+@keyframes lawyer-pop{from{opacity:0;transform:translateY(12px) rotate(-2deg) scale(.92)}to{opacity:1;transform:translateY(0) rotate(0) scale(1)}}
+.lawyer-bonus{background:linear-gradient(110deg,#ffb64e,#ff766d)!important;color:#291c2d!important;font-weight:1000;letter-spacing:.7px;box-shadow:0 10px 28px rgba(255,144,87,.2)}
+.lawyer-vote-list{display:grid;gap:10px;margin:16px 0}
+.lawyer-vote-option{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:16px 18px;border:1px solid rgba(255,187,104,.25);border-radius:15px;background:rgba(255,255,255,.045);color:#fff;text-align:left;font:inherit;cursor:pointer;transition:transform .15s,border-color .15s}
+.lawyer-vote-option:hover:not(:disabled){transform:translateY(-2px);border-color:#ffbd70}
+.lawyer-vote-option span{display:flex;align-items:center;gap:7px;color:#ffc779;font-size:12px;font-weight:850}
+.lawyer-vote-option:disabled{opacity:.55;cursor:default}
+.lawyer-scoreboard{display:grid;gap:9px;margin:18px 0}
+.lawyer-scoreboard>div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;border:1px solid rgba(255,190,110,.2);border-radius:14px;background:linear-gradient(100deg,rgba(255,178,82,.09),rgba(142,95,173,.09));color:#fff2df}
+.lawyer-scoreboard b{color:#ffc779;font-size:18px;font-variant-numeric:tabular-nums}
+.game-slide.lawyer .game-slide-art{background:linear-gradient(145deg,#ffb75b,#e66f7a 55%,#8f5bb6);color:#2b1b30}
+.lawyer-live-speech.host>p{font-size:clamp(22px,3.5vw,34px)}
+@media(max-width:600px){.lawyer-live-speech{padding:17px;border-radius:17px}.lawyer-speech-head{font-size:9px}.lawyer-speech-head b{font-size:13px}.lawyer-live-speech>p{font-size:18px;line-height:1.55}.lawyer-surprise{margin:16px -4px 0;padding:14px 10px}.lawyer-vote-option{padding:14px}}
