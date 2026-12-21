@@ -1,198 +1,27 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, ArrowUpRight, Gamepad2, MonitorPlay, Smartphone, Sparkles, Users, Wifi, Crown, Send } from 'lucide-react';
-
-type Phase = 'lobby' | 'answer' | 'results';
-type Player = { id: string; name: string; joinedAt?: number };
-type RoomState = { code: string; status: Phase; round: number; prompt: string; players: Player[]; answers: { playerId: string; playerName: string; text: string }[] };
-const API = 'https://spark-party-realtime.evgenusmap.workers.dev';
-const BUILD_NUMBER = import.meta.env.VITE_APP_BUILD || 'local';
-const BUILD_COMMIT = import.meta.env.VITE_APP_COMMIT?.slice(0, 7) || 'dev';
-const APP_VERSION = '0.1.0';
-const prompts = [
-  'Придумайте самое нелепое название для этой вечеринки.',
-  'Что точно нельзя говорить на первом свидании?',
-  'Какой суперспособностью лучше не пользоваться на работе?',
-  'Придумайте рекламный слоган для обычного носка.'
-];
-
-async function api<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(API + path, init);
-  const data = await response.json() as T & { error?: string };
-  if (!response.ok) throw new Error(data.error || 'Не удалось связаться с сервером.');
-  return data;
+import { ArrowLeft, ArrowUpRight, Gamepad2, MonitorPlay, Smartphone, Sparkles, Users, Wifi, Crown, Send, Paintbrush2, RotateCcw } from 'lucide-react';
+type Phase='lobby'|'answer'|'results'; type Mode='phrases'|'civic'; type Point={x:number;y:number}; type Stroke={playerId:string;playerName:string;points:Point[];color:string}; type Player={id:string;name:string;joinedAt?:number};
+type Room={code:string;status:Phase;mode:Mode;round:number;prompt:string;players:Player[];answers:{playerId:string;playerName:string;text:string}[];strokes:Stroke[];turnIndex:number};
+const API='https://spark-party-realtime.evgenusmap.workers.dev', APP_VERSION='0.1.0', BUILD_NUMBER=import.meta.env.VITE_APP_BUILD||'local', BUILD_COMMIT=import.meta.env.VITE_APP_COMMIT?.slice(0,7)||'dev';
+const prompts=['Придумайте самое нелепое название для этой вечеринки.','Что точно нельзя говорить на первом свидании?','Какой суперспособностью лучше не пользоваться на работе?','Придумайте рекламный слоган для обычного носка.'];
+const colors=['#f4a5c9','#c39bff','#ffcf8a','#8de0c0','#8dc9ff','#ff8b75','#e8e2a0','#d6a6ff'];
+async function api<T>(path:string,init?:RequestInit):Promise<T>{const r=await fetch(API+path,init);const d=await r.json() as T&{error?:string};if(!r.ok)throw new Error(d.error||'Не удалось связаться с сервером.');return d;}
+function Board({strokes,points,setPoints,disabled=false}:{strokes:Stroke[];points?:Point[];setPoints?:(p:Point[])=>void;disabled?:boolean}){
+ const path=(ps:Point[])=>ps.map((p,i)=>`${i?'L':'M'} ${p.x*1000} ${p.y*600}`).join(' ');
+ const get=(e:React.PointerEvent<SVGSVGElement>)=>{const r=e.currentTarget.getBoundingClientRect();return{x:Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),y:Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))};};
+ return <svg className="drawing-board" viewBox="0 0 1000 600" aria-label="Общий городской холст" onPointerDown={disabled||!setPoints?undefined:e=>{e.currentTarget.setPointerCapture(e.pointerId);setPoints([get(e)]);}} onPointerMove={disabled||!setPoints?undefined:e=>{if(e.buttons===1)setPoints([...(points||[]),get(e)]);}} onPointerUp={disabled||!setPoints?undefined:()=>{if(points&&points.length===1)setPoints([...points,points[0]]);}}>
+ <defs><pattern id="civic-grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#bda9d6" strokeOpacity=".16"/></pattern></defs><rect width="1000" height="600" rx="18" fill="#f8f3e9"/><rect width="1000" height="600" rx="18" fill="url(#civic-grid)"/>
+ {strokes.map((s,i)=><path key={i} d={path(s.points)} fill="none" stroke={s.color} strokeWidth="9" strokeLinecap="round" strokeLinejoin="round"/>)}{points?.length?<path d={path(points)} fill="none" stroke="#6c4ca0" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round"/>:null}</svg>;
 }
-
-export default function App() {
-  const [roomCode, setRoomCode] = useState(() => new URLSearchParams(window.location.search).get('code')?.toUpperCase() || '');
-  const [phase, setPhase] = useState<Phase>('lobby');
-  const [players, setPlayers] = useState<Player[]>([]);
-  const [name, setName] = useState('');
-  const [answer, setAnswer] = useState('');
-  const [answers, setAnswers] = useState<{ playerId: string; playerName: string; text: string }[]>([]);
-  const [round, setRound] = useState(0);
-  const [copied, setCopied] = useState(false);
-  const [showJoin, setShowJoin] = useState(() => new URLSearchParams(window.location.search).has('join'));
-  const [hostToken, setHostToken] = useState('');
-  const [playerId, setPlayerId] = useState('');
-  const [joined, setJoined] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  const [roomState, setRoomState] = useState<RoomState | null>(null);
-  const [submitted, setSubmitted] = useState(false);
-
-  useEffect(() => {
-    if (!roomCode || (!hostToken && !joined)) return;
-    let active = true;
-    const refresh = async () => {
-      try {
-        const state = await api<RoomState>('/api/rooms/' + roomCode);
-        if (!active) return;
-        setRoomState(state);
-        setPlayers(state.players);
-        setPhase(state.status);
-        setRound(state.round);
-        setAnswers(state.answers);
-        setError('');
-        if (joined && playerId) setSubmitted(state.answers.some(item => item.playerId === playerId));
-      } catch (err) {
-        if (active) setError(err instanceof Error ? err.message : 'Ошибка подключения.');
-      }
-    };
-    void refresh();
-    const timer = window.setInterval(refresh, 1500);
-    return () => { active = false; window.clearInterval(timer); };
-  }, [roomCode, hostToken, joined, playerId]);
-
-  async function createRoom() {
-    setBusy(true); setError('');
-    try {
-      const result = await api<{ code: string; hostToken: string }>('/api/rooms', { method: 'POST' });
-      setRoomCode(result.code);
-      setHostToken(result.hostToken);
-      setPhase('lobby');
-      setPlayers([]);
-      setAnswers([]);
-      setRound(0);
-      setRoomState(null);
-      window.history.replaceState({}, '', window.location.pathname);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Не удалось создать комнату.');
-    } finally { setBusy(false); }
-  }
-
-  async function copyCode() {
-    try {
-      await navigator.clipboard.writeText(roomCode);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1600);
-    } catch { setError('Не удалось скопировать код.'); }
-  }
-
-  async function joinRoom() {
-    const clean = name.trim();
-    const code = roomCode.trim().toUpperCase();
-    if (!clean || code.length !== 6) return;
-    setBusy(true); setError('');
-    try {
-      const savedId = window.localStorage.getItem('sparkparty-player-' + code) || undefined;
-      const result = await api<{ playerId: string; roomCode: string }>('/api/rooms/' + code + '/join', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ name: clean, playerId: savedId })
-      });
-      window.localStorage.setItem('sparkparty-player-' + code, result.playerId);
-      setRoomCode(code);
-      setPlayerId(result.playerId);
-      setJoined(true);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Не удалось войти в комнату.');
-    } finally { setBusy(false); }
-  }
-
-  async function startGame() {
-    setBusy(true); setError('');
-    try {
-      await api('/api/rooms/' + roomCode + '/start', { method: 'POST', headers: { 'x-host-token': hostToken } });
-    } catch (err) { setError(err instanceof Error ? err.message : 'Не удалось начать игру.'); }
-    finally { setBusy(false); }
-  }
-
-  async function submitAnswer() {
-    if (!answer.trim() || !playerId) return;
-    setBusy(true); setError('');
-    try {
-      await api('/api/rooms/' + roomCode + '/answer', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ playerId, text: answer.trim() })
-      });
-      setSubmitted(true);
-      setAnswer('');
-    } catch (err) { setError(err instanceof Error ? err.message : 'Не удалось отправить ответ.'); }
-    finally { setBusy(false); }
-  }
-
-  async function nextRound() {
-    setBusy(true); setError('');
-    try {
-      await api('/api/rooms/' + roomCode + '/next', { method: 'POST', headers: { 'x-host-token': hostToken } });
-    } catch (err) { setError(err instanceof Error ? err.message : 'Не удалось перейти к следующему раунду.'); }
-    finally { setBusy(false); }
-  }
-
-  if (showJoin) return (
-    <main className="page-shell app-screen">
-      <nav className="topbar"><a className="brand" href="/"><span className="brand-mark"><Sparkles size={19}/></span>spark<span className="brand-light">party</span></a><span className="top-note">ИГРОК</span></nav>
-      <section className="game-card join-card">
-        <div className="eyebrow"><span className="eyebrow-line"/> {joined ? 'ТЫ В ИГРЕ' : 'ПОДКЛЮЧЕНИЕ К ИГРЕ'}</div>
-        {joined ? <>
-          <h1 className="screen-title">Ты в игре,<br/><span>{name}!</span></h1>
-          <div className="prompt-card">
-            <span className="step-number">{phase === 'lobby' ? 'ОЖИДАНИЕ' : 'РАУНД ' + (round + 1)}</span>
-            <h2>{phase === 'lobby' ? 'Ждём ведущего…' : roomState?.prompt || prompts[round % prompts.length]}</h2>
-            <p>{phase === 'lobby' ? 'Когда ведущий начнёт игру, здесь появится задание.' : phase === 'results' ? 'Ответы отправлены ведущему. Ждём следующий раунд.' : submitted ? 'Ответ принят! Дождись следующего раунда.' : 'Придумай свой ответ и отправь его.'}</p>
-          </div>
-          {phase === 'answer' && !submitted && <><textarea className="answer-input" value={answer} onChange={e => setAnswer(e.target.value)} maxLength={300} placeholder="Ваш гениальный ответ…"/><button className="primary-button full-button" onClick={submitAnswer} disabled={!answer.trim() || busy}>Отправить ответ <Send size={17}/></button></>}
-          {phase === 'answer' && submitted && <p className="success-note">✓ Ответ отправлен!</p>}
-          <p className="room-instruction">Код комнаты: <b>{roomCode}</b></p>
-        </> : <>
-          <h1 className="screen-title">Твой ход<br/><span>влиться в тусовку.</span></h1>
-          <label>Код комнаты<input value={roomCode} onChange={e => setRoomCode(e.target.value.toUpperCase())} maxLength={6} placeholder="Например, A7K9Q2"/></label>
-          <label>Твой никнейм<input value={name} onChange={e => setName(e.target.value)} maxLength={18} placeholder="Как тебя называть?"/></label>
-          <button className="primary-button full-button" onClick={joinRoom} disabled={busy || roomCode.trim().length !== 6 || !name.trim()}> {busy ? 'Подключаем…' : 'Подключиться'} <ArrowUpRight size={18}/></button>
-        </>}
-        {error && <p className="success-note">{error}</p>}
-        <div className="build-version" title={`Сборка ${BUILD_NUMBER} · коммит ${BUILD_COMMIT}`}>v{APP_VERSION} · #{BUILD_NUMBER} · {BUILD_COMMIT}</div>
-        <button className="text-button" onClick={() => { setShowJoin(false); setJoined(false); setError(''); }}><ArrowLeft size={15}/> На главную</button>
-      </section>
-    </main>
-  );
-
-  return (
-    <main className="page-shell">
-      <nav className="topbar"><a className="brand" href="/"><span className="brand-mark"><Sparkles size={19}/></span>spark<span className="brand-light">party</span></a><span className="top-note"><span className="status-dot"/> PARTY MODE, ANYWHERE</span></nav>
-      {!roomCode ? <section className="hero">
-        <div className="hero-copy"><div className="eyebrow"><span className="eyebrow-line"/> ВАША КОМПАНИЯ — ВАШИ ПРАВИЛА</div><h1>Один экран.<br/><span>Все в игре.</span></h1><p className="hero-text">Собирайте друзей, подключайте телефоны и превращайте обычный вечер в настоящую игровую вечеринку.</p><div className="hero-actions"><button className="primary-button" onClick={createRoom} disabled={busy}>{busy ? 'Создаём…' : 'Создать комнату'} <ArrowUpRight size={18}/></button><button className="secondary-button" onClick={() => { setShowJoin(true); setRoomCode(''); setError(''); }}>Войти по коду <Users size={17}/></button><span className="no-download"><span className="tiny-check">✓</span> Ничего не нужно скачивать</span></div>{error && <p className="success-note">{error}</p>}</div>
-        <div className="visual-wrap" aria-hidden="true"><div className="orbit orbit-one"/><div className="orbit orbit-two"/><div className="spark-core"><Sparkles size={54}/></div><div className="float-card card-screen"><MonitorPlay size={19}/><span>БОЛЬШОЙ ЭКРАН</span></div><div className="float-card card-phone"><Smartphone size={19}/><span>ТВОЙ ТЕЛЕФОН</span></div><div className="float-card card-people"><Users size={18}/><span>ВСЯ КОМПАНИЯ</span></div><span className="star star-a">✳</span><span className="star star-b">✦</span><span className="star star-c">✧</span></div>
-      </section> : <section className="room-panel game-room">
-        <div className="room-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> КОМНАТА ВЕДУЩЕГО</div><h2>{phase === 'lobby' ? 'Зовите своих!' : phase === 'answer' ? 'Раунд начался!' : 'Ответы собраны!'}</h2></div><span className="room-live"><span className="status-dot"/> {error ? 'НЕТ СВЯЗИ' : 'ОНЛАЙН'}</span></div>
-        <p className="room-instruction">Покажите код друзьям — они смогут ввести его на своих телефонах</p>
-        <button className="room-code" onClick={copyCode}>{roomCode.split('').map((letter,i)=><span key={i}>{letter}</span>)}</button>
-        <div className="room-footer"><span>{copied ? '✓ Код скопирован' : 'Нажмите на код, чтобы скопировать'}</span><span className="room-link">/ ?join</span></div>
-        {phase === 'lobby' ? <>
-          <div className="players-box"><div className="players-title"><Users size={17}/> Игроки <b>{players.length}</b></div>{players.length ? players.map(p=><div className="player-row" key={p.id}><span className="player-avatar">{p.name.slice(0,1).toUpperCase()}</span>{p.name}<span className="player-wait">В лобби</span></div>) : <p className="empty-players">Пока тихо. Самое время позвать компанию!</p>}</div>
-          <button className="primary-button full-button" onClick={startGame} disabled={busy || players.length === 0}>{busy ? 'Запускаем…' : 'Начать первую игру'} <ArrowUpRight size={18}/></button>
-        </> : <>
-          <div className="prompt-card"><span className="step-number">ИГРА 01 · ДОПОЛНИ ФРАЗУ · РАУНД {round+1}</span><h2>{roomState?.prompt || prompts[round % prompts.length]}</h2><p>Ответы игроков появятся здесь автоматически.</p></div>
-          <div className="answers-list">{answers.length ? answers.map(item=><div className="answer-tile" key={item.playerId}><span>{item.playerName.toUpperCase()}</span>{item.text}</div>) : <p className="empty-players">Пока никто не отправил ответ.</p>}</div>
-          <button className="primary-button full-button" onClick={nextRound} disabled={busy}>{busy ? 'Загружаем…' : phase === 'results' ? 'Следующий раунд' : 'Завершить раунд'} <ArrowUpRight size={18}/></button>
-        </>}
-        {error && <p className="success-note">{error}</p>}
-        <p className="prototype-note">Комната работает через интернет. Игроки подключаются по коду, а список участников и ответы обновляются автоматически.</p>
-      </section>}
-      <section className="how-section"><div className="section-heading"><div className="eyebrow"><span className="eyebrow-line"/> ПЕРВАЯ ИГРА</div><h2>Дополните фразу. Удивите всех.</h2></div><div className="steps"><article className="step-card"><div className="step-icon"><Crown size={22}/></div><span className="step-number">01 / ВЕДУЩИЙ</span><h3>Создай комнату</h3><p>Получи код и выведи игровой экран на телевизор или стрим.</p></article><article className="step-card"><div className="step-icon"><Smartphone size={22}/></div><span className="step-number">02 / ИГРОКИ</span><h3>Подключите телефоны</h3><p>Каждый участник заходит в браузере и отправляет свой ответ.</p></article><article className="step-card"><div className="step-icon"><Gamepad2 size={22}/></div><span className="step-number">03 / ВСЕ ВМЕСТЕ</span><h3>Выберите смешное</h3><p>Сравните ответы и устройте голосование за лучший.</p></article></div></section>
-      <div className="build-version" title={`Сборка ${BUILD_NUMBER} · коммит ${BUILD_COMMIT}`}>v{APP_VERSION} · #{BUILD_NUMBER} · {BUILD_COMMIT}</div>
-      <footer><a className="brand footer-brand" href="/"><span className="brand-mark"><Sparkles size={15}/></span> spark<span className="brand-light">party</span></a><span>Сделано для хороших компаний.</span><span className="footer-status"><Wifi size={14}/> BROWSER PARTY PLATFORM</span></footer>
-    </main>
-  );
+export default function App(){
+ const [roomCode,setRoomCode]=useState(()=>new URLSearchParams(location.search).get('code')?.toUpperCase()||''),[phase,setPhase]=useState<Phase>('lobby'),[mode,setMode]=useState<Mode>('phrases'),[players,setPlayers]=useState<Player[]>([]),[name,setName]=useState(''),[answer,setAnswer]=useState(''),[answers,setAnswers]=useState<Room['answers']>([]),[strokes,setStrokes]=useState<Stroke[]>([]),[points,setPoints]=useState<Point[]>([]),[turnIndex,setTurnIndex]=useState(0),[round,setRound]=useState(0),[copied,setCopied]=useState(false),[showJoin,setShowJoin]=useState(()=>new URLSearchParams(location.search).has('join')),[hostToken,setHostToken]=useState(''),[playerId,setPlayerId]=useState(''),[joined,setJoined]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(''),[roomState,setRoomState]=useState<Room|null>(null),[submitted,setSubmitted]=useState(false);
+ useEffect(()=>{if(!roomCode||(!hostToken&&!joined))return;let active=true;const refresh=async()=>{try{const s=await api<Room>('/api/rooms/'+roomCode);if(!active)return;setRoomState(s);setPlayers(s.players);setPhase(s.status);setRound(s.round);setAnswers(s.answers);setMode(s.mode||'phrases');setStrokes(s.strokes||[]);setTurnIndex(s.turnIndex||0);setError('');if(joined&&playerId)setSubmitted(s.answers.some(a=>a.playerId===playerId));}catch(e){if(active)setError(e instanceof Error?e.message:'Ошибка подключения.');}};void refresh();const t=window.setInterval(refresh,1200);return()=>{active=false;window.clearInterval(t);};},[roomCode,hostToken,joined,playerId]);
+ async function createRoom(){setBusy(true);setError('');try{const r=await api<{code:string;hostToken:string}>('/api/rooms',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({mode})});setRoomCode(r.code);setHostToken(r.hostToken);setPhase('lobby');setPlayers([]);setAnswers([]);setStrokes([]);setRound(0);setRoomState(null);history.replaceState({},'',location.pathname);}catch(e){setError(e instanceof Error?e.message:'Не удалось создать комнату.');}finally{setBusy(false);}}
+ async function joinRoom(){const n=name.trim(),c=roomCode.trim().toUpperCase();if(!n||c.length!==6)return;setBusy(true);setError('');try{const saved=localStorage.getItem('sparkparty-player-'+c)||undefined;const r=await api<{playerId:string}>('/api/rooms/'+c+'/join',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:n,playerId:saved})});localStorage.setItem('sparkparty-player-'+c,r.playerId);setRoomCode(c);setPlayerId(r.playerId);setJoined(true);}catch(e){setError(e instanceof Error?e.message:'Не удалось войти.');}finally{setBusy(false);}}
+ async function hostAction(action:string){setBusy(true);setError('');try{await api('/api/rooms/'+roomCode+'/'+action,{method:'POST',headers:{'x-host-token':hostToken}});}catch(e){setError(e instanceof Error?e.message:'Не удалось выполнить действие.');}finally{setBusy(false);}}
+ async function submitAnswer(){if(!answer.trim())return;setBusy(true);try{await api('/api/rooms/'+roomCode+'/answer',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({playerId,text:answer.trim()})});setSubmitted(true);setAnswer('');}catch(e){setError(e instanceof Error?e.message:'Не удалось отправить ответ.');}finally{setBusy(false);}}
+ async function submitDrawing(){if(points.length<2)return;setBusy(true);try{await api('/api/rooms/'+roomCode+'/draw',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({playerId,points,color:colors[Math.max(0,players.findIndex(p=>p.id===playerId))%colors.length]})});setPoints([]);}catch(e){setError(e instanceof Error?e.message:'Не удалось добавить рисунок.');}finally{setBusy(false);}}
+ const version=<div className="build-version" title={`Сборка ${BUILD_NUMBER} · коммит ${BUILD_COMMIT}`}>v{APP_VERSION} · #{BUILD_NUMBER} · {BUILD_COMMIT}</div>;
+ if(showJoin)return <main className="page-shell app-screen"><nav className="topbar"><a className="brand" href="/"><span className="brand-mark"><Sparkles size={19}/></span>spark<span className="brand-light">party</span></a><span className="top-note">ИГРОК</span></nav><section className="game-card"><div className="eyebrow"><span className="eyebrow-line"/>{joined?'ТЫ В ИГРЕ':'ПОДКЛЮЧЕНИЕ К ИГРЕ'}</div>{joined?<><h1 className="screen-title">Ты в игре,<br/><span>{name}!</span></h1>{mode==='civic'?<><div className="prompt-card"><span className="step-number">ГОРОДСКОЙ ХОЛСТ · ЭТАП {round+1}</span><h2>{phase==='lobby'?'Готовься рисовать!':phase==='results'?'Этап завершён!':players[turnIndex]?.id===playerId?'ТВОЯ ОЧЕРЕДЬ РИСОВАТЬ':'Сейчас рисует '+(players[turnIndex]?.name||'следующий игрок')}</h2><p>{phase==='lobby'?'Когда ведущий начнёт, участники по очереди будут дорисовывать общий город.':'Каждый добавляет свой штрих к общему рисунку.'}</p></div>{phase!=='lobby'&&<><Board strokes={strokes} points={points} setPoints={setPoints} disabled={phase!=='answer'||players[turnIndex]?.id!==playerId||busy}/>{phase==='answer'&&players[turnIndex]?.id===playerId&&<button className="primary-button full-button" onClick={submitDrawing} disabled={busy||points.length<2}>Добавить мой штрих <Paintbrush2 size={17}/></button>}</>}</>:<><div className="prompt-card"><span className="step-number">{phase==='lobby'?'ОЖИДАНИЕ':'РАУНД '+(round+1)}</span><h2>{phase==='lobby'?'Ждём ведущего…':roomState?.prompt||prompts[round%prompts.length]}</h2><p>{phase==='lobby'?'Когда ведущий начнёт игру, здесь появится задание.':submitted?'Ответ принят!':'Придумай свой ответ и отправь его.'}</p></div>{phase==='answer'&&!submitted&&<><textarea className="answer-input" value={answer} onChange={e=>setAnswer(e.target.value)} maxLength={300} placeholder="Ваш гениальный ответ…"/><button className="primary-button full-button" onClick={submitAnswer} disabled={!answer.trim()||busy}>Отправить ответ <Send size={17}/></button></>}</> }<p className="room-instruction">Код комнаты: <b>{roomCode}</b></p></>:<><h1 className="screen-title">Твой ход<br/><span>влиться в тусовку.</span></h1><label>Код комнаты<input value={roomCode} onChange={e=>setRoomCode(e.target.value.toUpperCase())} maxLength={6} placeholder="Например, A7K9Q2"/></label><label>Твой никнейм<input value={name} onChange={e=>setName(e.target.value)} maxLength={18} placeholder="Как тебя называть?"/></label><button className="primary-button full-button" onClick={joinRoom} disabled={busy||roomCode.trim().length!==6||!name.trim()}>{busy?'Подключаем…':'Подключиться'} <ArrowUpRight size={18}/></button></>}{error&&<p className="success-note">{error}</p>}{version}<button className="text-button" onClick={()=>{setShowJoin(false);setJoined(false);setError('');}}><ArrowLeft size={15}/> На главную</button></section></main>;
+ return <main className="page-shell"><nav className="topbar"><a className="brand" href="/"><span className="brand-mark"><Sparkles size={19}/></span>spark<span className="brand-light">party</span></a><span className="top-note"><span className="status-dot"/> PARTY MODE, ANYWHERE</span></nav>{!roomCode?<section className="hero"><div className="hero-copy"><div className="eyebrow"><span className="eyebrow-line"/> ВАША КОМПАНИЯ — ВАШИ ПРАВИЛА</div><h1>Один экран.<br/><span>Все в игре.</span></h1><p className="hero-text">Собирайте друзей, подключайте телефоны и превращайте обычный вечер в настоящую игровую вечеринку.</p><div className="mode-picker"><span>ВЫБЕРИТЕ ИГРУ</span><button className={mode==='phrases'?'mode-option selected':'mode-option'} onClick={()=>setMode('phrases')}><Send size={17}/><b>Дополните фразу</b><small>Смешные ответы на задания</small></button><button className={mode==='civic'?'mode-option selected':'mode-option'} onClick={()=>setMode('civic')}><Paintbrush2 size={17}/><b>Гражданский холст</b><small>Общий город · 3–8 игроков</small></button></div><div className="hero-actions"><button className="primary-button" onClick={createRoom} disabled={busy}>{busy?'Создаём…':'Создать комнату'} <ArrowUpRight size={18}/></button><button className="secondary-button" onClick={()=>{setShowJoin(true);setRoomCode('');setError('');}}>Войти по коду <Users size={17}/></button><span className="no-download"><span className="tiny-check">✓</span> Ничего не нужно скачивать</span></div>{error&&<p className="success-note">{error}</p>}</div><div className="visual-wrap" aria-hidden="true"><div className="orbit orbit-one"/><div className="orbit orbit-two"/><div className="spark-core"><Sparkles size={54}/></div><div className="float-card card-screen"><MonitorPlay size={19}/><span>БОЛЬШОЙ ЭКРАН</span></div><div className="float-card card-phone"><Smartphone size={19}/><span>ТВОЙ ТЕЛЕФОН</span></div><div className="float-card card-people"><Users size={18}/><span>ВСЯ КОМПАНИЯ</span></div><span className="star star-a">✳</span><span className="star star-b">✦</span><span className="star star-c">✧</span></div></section>:<section className="room-panel game-room"><div className="room-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> КОМНАТА ВЕДУЩЕГО</div><h2>{phase==='lobby'?'Зовите своих!':phase==='answer'?(mode==='civic'?'Город строится!':'Раунд начался!'):(mode==='civic'?'Город готов!':'Ответы собраны!')}</h2></div><span className="room-live"><span className="status-dot"/> {error?'НЕТ СВЯЗИ':'ОНЛАЙН'}</span></div><p className="room-instruction">Покажите код друзьям — они смогут ввести его на своих телефонах</p><button className="room-code" onClick={()=>{navigator.clipboard.writeText(roomCode).then(()=>{setCopied(true);window.setTimeout(()=>setCopied(false),1600);}).catch(()=>setError('Не удалось скопировать код.'));}}>{roomCode.split('').map((c,i)=><span key={i}>{c}</span>)}</button><div className="room-footer"><span>{copied?'✓ Код скопирован':'Нажмите на код, чтобы скопировать'}</span><span className="room-link">/?join</span></div>{phase==='lobby'?<><div className="players-box"><div className="players-title"><Users size={17}/> Игроки <b>{players.length}{mode==='civic'?' / 8':''}</b></div>{players.length?players.map(p=><div className="player-row" key={p.id}><span className="player-avatar">{p.name.slice(0,1).toUpperCase()}</span>{p.name}<span className="player-wait">В лобби</span></div>):<p className="empty-players">Пока тихо. Самое время позвать компанию!</p>}</div>{mode==='civic'&&<div className="prompt-card"><span className="step-number">ГРАЖДАНСКИЙ ХОЛСТ</span><h2>Один город. Восемь художников.</h2><p>Каждый по очереди добавит рисунок на общий холст. Можно продолжать чужие идеи и рисовать поверх них.</p></div>}<button className="primary-button full-button" onClick={()=>hostAction('start')} disabled={busy||(mode==='civic'?players.length<3||players.length>8:players.length===0)}>{busy?'Запускаем…':mode==='civic'?'Начать рисовать':'Начать первую игру'} <ArrowUpRight size={18}/></button>{mode==='civic'&&<p className="empty-players">{players.length<3?'Для этой игры нужно минимум 3 игрока.':'Можно начинать! Максимум 8 игроков.'}</p>}</>:mode==='civic'?<><div className="prompt-card"><span className="step-number">ГОРОДСКОЙ ХОЛСТ · ЭТАП {round+1}</span><h2>{phase==='results'?'Вот что у вас получилось!':'Сейчас рисует: '+(players[turnIndex]?.name||'…')}</h2><p>{phase==='results'?'Ведущий может начать следующий этап с чистого холста.':'Каждый участник добавляет один рисунок по очереди.'}</p></div><Board strokes={strokes} disabled/><div className="drawing-meta"><span><Paintbrush2 size={15}/> {strokes.length} штрихов</span><span>{Math.min(turnIndex+(phase==='results'?0:1),players.length)} / {players.length} художников</span></div><button className="primary-button full-button" onClick={()=>hostAction('next')} disabled={busy||phase!=='results'}>{busy?'Загружаем…':'Новый этап · чистый холст'} <RotateCcw size={17}/></button></>:<><div className="prompt-card"><span className="step-number">ИГРА 01 · ДОПОЛНИ ФРАЗУ · РАУНД {round+1}</span><h2>{roomState?.prompt||prompts[round%prompts.length]}</h2><p>Ответы игроков появятся здесь автоматически.</p></div><div className="answers-list">{answers.length?answers.map(a=><div className="answer-tile" key={a.playerId}><span>{a.playerName.toUpperCase()}</span>{a.text}</div>):<p className="empty-players">Пока никто не отправил ответ.</p>}</div><button className="primary-button full-button" onClick={()=>hostAction('next')} disabled={busy}>{busy?'Загружаем…':phase==='results'?'Следующий раунд':'Завершить раунд'} <ArrowUpRight size={18}/></button></>}{error&&<p className="success-note">{error}</p>}<p className="prototype-note">Комната работает через интернет. Игроки подключаются по коду, а игровой холст обновляется автоматически.</p></section>}<section className="how-section"><div className="section-heading"><div className="eyebrow"><span className="eyebrow-line"/> ИГРЫ SPARKPARTY</div><h2>{mode==='civic'?'Постройте город вместе.':'Дополните фразу. Удивите всех.'}</h2></div><div className="steps"><article className="step-card"><div className="step-icon"><Crown size={22}/></div><span className="step-number">01 / ВЕДУЩИЙ</span><h3>Создай комнату</h3><p>Получи код и выведи игровой экран на телевизор или стрим.</p></article><article className="step-card"><div className="step-icon"><Smartphone size={22}/></div><span className="step-number">02 / ИГРОКИ</span><h3>Подключите телефоны</h3><p>Каждый участник заходит в браузере и получает свой ход.</p></article><article className="step-card"><div className="step-icon"><Gamepad2 size={22}/></div><span className="step-number">03 / ВСЕ ВМЕСТЕ</span><h3>Создайте общий холст</h3><p>Добавляйте детали, меняйте чужие идеи и смотрите, каким станет город.</p></article></div></section>{version}<footer><a className="brand footer-brand" href="/"><span className="brand-mark"><Sparkles size={15}/></span> spark<span className="brand-light">party</span></a><span>Сделано для хороших компаний.</span><span className="footer-status"><Wifi size={14}/> BROWSER PARTY PLATFORM</span></footer></main>;
 }
