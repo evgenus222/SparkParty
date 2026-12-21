@@ -46,3 +46,8 @@ footer{min-height:76px;border-top:1px solid rgba(255,255,255,.08);display:flex;a
 
 .secondary-button{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:14px 17px;border:1px solid rgba(211,184,255,.25);border-radius:13px;background:rgba(190,147,255,.09);color:#e8d9ff;font:700 13px 'DM Sans',sans-serif;cursor:pointer;transition:background .2s,border-color .2s,transform .2s}.secondary-button:hover{background:rgba(190,147,255,.16);border-color:rgba(211,184,255,.5);transform:translateY(-2px)}.secondary-button:focus-visible,.primary-button:focus-visible,.text-button:focus-visible{outline:2px solid #f4a5c9;outline-offset:3px}
 @media(max-width:760px){.hero-actions{gap:12px}.secondary-button{padding:14px 15px}}
+
+
+/* Small build marker: lets the project owner verify which deployment is open. */
+.build-version{position:fixed;right:14px;bottom:12px;z-index:20;padding:6px 9px;border:1px solid rgba(217,190,255,.16);border-radius:999px;background:rgba(16,13,28,.78);backdrop-filter:blur(10px);color:#9e91b3;font:600 9px/1.2 'DM Sans',sans-serif;letter-spacing:.35px;box-shadow:0 4px 18px rgba(0,0,0,.18);pointer-events:none;user-select:text}
+@media(max-width:760px){.build-version{right:9px;bottom:8px;font-size:8px;padding:5px 7px}}
