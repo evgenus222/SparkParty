@@ -154,3 +154,20 @@ footer{min-height:76px;border-top:1px solid rgba(255,255,255,.08);display:flex;a
 .uno-host-table span{white-space:nowrap}
 @keyframes uno-card-enter{from{opacity:.5;transform:translateY(-10px) rotate(5deg) scale(.94)}to{opacity:1;transform:translateY(0) rotate(-3deg) scale(1)}}
 @media(max-width:620px){.uno-host-board{grid-template-columns:1fr;padding:14px;gap:10px}.uno-host-discard .uno-top-card{width:86px;height:124px}.uno-host-table>div{padding:10px}.uno-table{padding:14px}.uno-table-meta{font-size:8px}.uno-table-meta b{font-size:11px}.uno-play-area{min-height:172px}.uno-hand{justify-content:center}.uno-card{border-radius:10px}}
+
+
+/* Fibbage / Бредовуха */
+.fibbage-options{display:grid;grid-template-columns:1fr;gap:10px;margin:18px 0}
+.fibbage-option{display:flex;align-items:center;gap:13px;width:100%;min-height:58px;padding:13px 16px;border:1px solid rgba(205,174,244,.2);border-radius:15px;background:linear-gradient(120deg,rgba(118,76,157,.18),rgba(255,255,255,.035));color:#f7f1ff;text-align:left;font:inherit;line-height:1.35;transition:transform .16s,border-color .16s,background .16s}
+button.fibbage-option{cursor:pointer}
+button.fibbage-option:hover:not(:disabled){transform:translateY(-2px);border-color:#c69af0;background:rgba(144,93,185,.2)}
+.fibbage-option>span{display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;border-radius:9px;background:rgba(196,151,238,.18);color:#dfc5ff;font-weight:900}
+.fibbage-option.selected{border-color:#d2a8ff;background:rgba(155,100,203,.24);box-shadow:0 0 0 2px rgba(210,168,255,.14)}
+.fibbage-option.static{cursor:default}
+.fibbage-option.correct{border-color:rgba(107,220,157,.7);background:rgba(56,157,104,.15)}
+.fibbage-option.correct>span{background:rgba(75,190,125,.22);color:#9af0bd}
+.fibbage-option small{display:block;margin-top:4px;color:#bba9cf;font-size:10px;font-weight:900;letter-spacing:1px}
+.fibbage-scores{display:grid;gap:8px;margin:18px 0}
+.fibbage-scores>div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;border:1px solid rgba(205,174,244,.16);border-radius:13px;background:rgba(255,255,255,.035);color:#f4ebff}
+.fibbage-scores strong{color:#d9b6ff;font-size:18px;font-variant-numeric:tabular-nums}
+@media(min-width:720px){.fibbage-options{grid-template-columns:1fr 1fr}.fibbage-option{min-height:72px;padding:16px 18px}}
