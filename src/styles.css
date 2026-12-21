@@ -197,3 +197,5 @@ button.fibbage-option:hover:not(:disabled){transform:translateY(-2px);border-col
 .game-slide.lawyer .game-slide-art{background:linear-gradient(145deg,#ffb75b,#e66f7a 55%,#8f5bb6);color:#2b1b30}
 .lawyer-live-speech.host>p{font-size:clamp(22px,3.5vw,34px)}
 @media(max-width:600px){.lawyer-live-speech{padding:17px;border-radius:17px}.lawyer-speech-head{font-size:9px}.lawyer-speech-head b{font-size:13px}.lawyer-live-speech>p{font-size:18px;line-height:1.55}.lawyer-surprise{width:92%;padding:14px 10px}.lawyer-vote-option{padding:14px}}
+
+.sfx-toggle{position:fixed;right:22px;bottom:76px;z-index:30;border:1px solid rgba(194,160,226,.24);border-radius:999px;padding:9px 13px;background:rgba(29,20,43,.88);color:#d8c8eb;font:600 11px/1 inherit;cursor:pointer;backdrop-filter:blur(12px)}.sfx-toggle[aria-pressed=false]{opacity:.65}@media(max-width:600px){.sfx-toggle{right:14px;bottom:70px;padding:8px 10px;font-size:10px}}
