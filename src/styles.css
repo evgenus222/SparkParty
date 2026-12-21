@@ -75,3 +75,32 @@ footer{min-height:76px;border-top:1px solid rgba(255,255,255,.08);display:flex;a
 @media(max-width:760px){.game-library{margin-top:23px}.game-card{grid-template-columns:58px minmax(0,1fr) 22px;padding:10px;gap:10px}.game-card-art{height:60px}.game-card-copy b{font-size:12px}.game-card-copy small{font-size:9px}}
 
 .chaos-task{border-color:rgba(255,190,105,.35);background:linear-gradient(135deg,rgba(255,190,105,.11),rgba(190,147,255,.1))}.chaos-task h2{color:#ffd18a}.chaos-task p{line-height:1.8}.chaos-task p b{color:#e8d9ff}
+
+
+/* Game picker carousel and separate room actions */
+.game-library{width:100%;max-width:660px;margin:28px 0 10px}
+.game-library .library-heading{margin-bottom:16px}
+.game-carousel{display:grid;grid-template-columns:42px minmax(0,1fr) 42px;align-items:stretch;gap:10px}
+.carousel-arrow{display:grid;place-items:center;align-self:center;width:42px;height:48px;border:1px solid rgba(211,184,255,.22);border-radius:13px;background:rgba(190,147,255,.09);color:#e8d9ff;cursor:pointer;transition:background .2s,border-color .2s,transform .2s}
+.carousel-arrow:hover{background:rgba(190,147,255,.18);border-color:rgba(211,184,255,.5);transform:scale(1.04)}
+.game-slide{position:relative;display:grid;grid-template-columns:112px minmax(0,1fr);align-items:center;gap:20px;min-height:176px;width:100%;padding:20px;text-align:left;border:1px solid rgba(211,184,255,.28);border-radius:20px;background:linear-gradient(125deg,rgba(190,147,255,.15),rgba(244,165,201,.07));color:#f7f4ff;cursor:pointer;box-shadow:0 14px 36px rgba(0,0,0,.16);transition:border-color .2s,background .2s}
+.game-slide.civic{background:linear-gradient(125deg,rgba(169,233,200,.13),rgba(156,201,255,.09))}
+.game-slide.chaos{background:linear-gradient(125deg,rgba(255,158,170,.14),rgba(255,211,111,.08),rgba(169,233,200,.08))}
+.game-slide-art{position:relative;display:grid;place-items:center;width:112px;height:112px;border-radius:18px;color:#25162f;box-shadow:inset 0 1px rgba(255,255,255,.4)}
+.game-slide-art i{position:absolute;right:12px;top:5px;font-size:26px;font-style:normal}
+.game-slide-copy{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0;padding-right:76px}
+.game-slide-copy em{color:#c8a9ef;font-size:9px;font-style:normal;font-weight:800;letter-spacing:1.5px}
+.game-slide-copy b{font:800 clamp(17px,2.2vw,23px) Manrope,sans-serif;line-height:1.15}
+.game-slide-copy small{color:#c0b5ce;font-size:11px;line-height:1.55}
+.game-slide-copy strong{color:#d9c5f5;font-size:8px;letter-spacing:1.1px}
+.slide-selected{position:absolute;right:17px;bottom:16px;display:flex;align-items:center;gap:6px;color:#cdb2f3;font-size:8px;font-weight:800;letter-spacing:1px}
+.slide-selected span{width:6px;height:6px;border-radius:50%;background:#b99aff;box-shadow:0 0 10px #b99aff}
+.carousel-dots{display:flex;justify-content:center;align-items:center;gap:8px;margin:13px 0 0}
+.carousel-dots button{width:7px;height:7px;padding:0;border:0;border-radius:99px;background:rgba(211,184,255,.28);cursor:pointer;transition:width .2s,background .2s}
+.carousel-dots button.active{width:24px;background:#d2aaff}
+.hero-actions{display:flex;flex-direction:column;align-items:stretch;gap:11px;margin-top:18px}
+.room-choice-label{color:#bca5e6;font-size:9px;font-weight:800;letter-spacing:1.6px}
+.room-choice-buttons{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.room-choice-buttons .primary-button,.room-choice-buttons .secondary-button{justify-content:center;min-height:50px;margin:0;padding:13px 12px;font-size:12px}
+.hero-actions .no-download{align-self:center;margin-top:2px}
+@media(max-width:760px){.game-library{margin:22px 0 8px}.game-carousel{grid-template-columns:32px minmax(0,1fr) 32px;gap:6px}.carousel-arrow{width:32px;height:42px;border-radius:11px}.game-slide{grid-template-columns:76px minmax(0,1fr);gap:12px;min-height:148px;padding:13px;border-radius:16px}.game-slide-art{width:76px;height:76px;border-radius:14px}.game-slide-art svg{width:39px;height:39px}.game-slide-copy{gap:6px;padding-right:0}.game-slide-copy b{font-size:15px}.game-slide-copy small{font-size:10px}.game-slide-copy em{font-size:8px}.game-slide-copy strong{font-size:7px}.slide-selected{right:12px;bottom:9px;font-size:7px}.room-choice-buttons{grid-template-columns:1fr}.room-choice-buttons .primary-button,.room-choice-buttons .secondary-button{width:100%;min-height:48px}.hero-actions{gap:10px}}
