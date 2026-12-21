@@ -183,8 +183,8 @@ button.fibbage-option:hover:not(:disabled){transform:translateY(-2px);border-col
 .lawyer-speech-head{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:13px;border-bottom:1px solid rgba(255,255,255,.12);color:#ffc779;font-size:10px;font-weight:900;letter-spacing:1.6px}
 .lawyer-speech-head b{color:#fff;font-size:15px;letter-spacing:0}
 .lawyer-live-speech>p{position:relative;z-index:1;margin:20px 0 8px;color:#fff8ed;font-size:clamp(18px,2.6vw,27px);font-weight:650;line-height:1.65;white-space:pre-wrap}
-.lawyer-surprise{position:relative;z-index:2;margin:20px -8px 0;padding:17px 16px;border:2px solid #ffbd65;border-radius:16px;background:linear-gradient(100deg,#ffbd65,#ff806d);color:#321e2a;font-size:clamp(16px,2.5vw,22px);font-weight:1000;line-height:1.35;text-align:center;box-shadow:0 8px 28px rgba(255,142,91,.24);animation:lawyer-pop .28s cubic-bezier(.2,1.4,.4,1)}
-@keyframes lawyer-pop{from{opacity:0;transform:translateY(12px) rotate(-2deg) scale(.92)}to{opacity:1;transform:translateY(0) rotate(0) scale(1)}}
+.lawyer-surprise{position:absolute;z-index:4;left:50%;top:50%;width:min(90%,600px);margin:0;padding:17px 16px;border:2px solid #ffbd65;border-radius:16px;background:linear-gradient(100deg,#ffbd65,#ff806d);color:#321e2a;font-size:clamp(16px,2.5vw,22px);font-weight:1000;line-height:1.35;text-align:center;box-shadow:0 8px 28px rgba(255,142,91,.24);animation:lawyer-pop .28s cubic-bezier(.2,1.4,.4,1);transform:translate(-50%,-50%) rotate(-2deg)}
+@keyframes lawyer-pop{from{opacity:0;transform:translate(-50%,-50%) rotate(-5deg) scale(.88)}to{opacity:1;transform:translate(-50%,-50%) rotate(-2deg) scale(1)}}
 .lawyer-bonus{background:linear-gradient(110deg,#ffb64e,#ff766d)!important;color:#291c2d!important;font-weight:1000;letter-spacing:.7px;box-shadow:0 10px 28px rgba(255,144,87,.2)}
 .lawyer-vote-list{display:grid;gap:10px;margin:16px 0}
 .lawyer-vote-option{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:16px 18px;border:1px solid rgba(255,187,104,.25);border-radius:15px;background:rgba(255,255,255,.045);color:#fff;text-align:left;font:inherit;cursor:pointer;transition:transform .15s,border-color .15s}
@@ -196,4 +196,4 @@ button.fibbage-option:hover:not(:disabled){transform:translateY(-2px);border-col
 .lawyer-scoreboard b{color:#ffc779;font-size:18px;font-variant-numeric:tabular-nums}
 .game-slide.lawyer .game-slide-art{background:linear-gradient(145deg,#ffb75b,#e66f7a 55%,#8f5bb6);color:#2b1b30}
 .lawyer-live-speech.host>p{font-size:clamp(22px,3.5vw,34px)}
-@media(max-width:600px){.lawyer-live-speech{padding:17px;border-radius:17px}.lawyer-speech-head{font-size:9px}.lawyer-speech-head b{font-size:13px}.lawyer-live-speech>p{font-size:18px;line-height:1.55}.lawyer-surprise{margin:16px -4px 0;padding:14px 10px}.lawyer-vote-option{padding:14px}}
+@media(max-width:600px){.lawyer-live-speech{padding:17px;border-radius:17px}.lawyer-speech-head{font-size:9px}.lawyer-speech-head b{font-size:13px}.lawyer-live-speech>p{font-size:18px;line-height:1.55}.lawyer-surprise{width:92%;padding:14px 10px}.lawyer-vote-option{padding:14px}}
