@@ -21,14 +21,15 @@ export default function App() {
   const [answers, setAnswers] = useState<string[]>([]);
   const [round, setRound] = useState(0);
   const [copied, setCopied] = useState(false);
-  const isJoin = useMemo(() => new URLSearchParams(window.location.search).has('join'), []);
+  const [showJoin, setShowJoin] = useState(() => new URLSearchParams(window.location.search).has('join'));
+  const [joinAttempted, setJoinAttempted] = useState(false);
 
   function createRoom() { setRoomCode(makeCode()); setPhase('lobby'); setPlayers([]); setAnswers([]); setRound(0); }
   function copyCode() { navigator.clipboard?.writeText(roomCode).then(() => { setCopied(true); window.setTimeout(() => setCopied(false), 1600); }).catch(() => setCopied(false)); }
   function joinRoom() {
     const clean = name.trim();
     if (!clean || !roomCode.trim()) return;
-    setPlayers(p => [...p, { name: clean, score: 0 }]);
+    setJoinAttempted(true);
   }
   function submitAnswer() {
     if (!answer.trim()) return;
@@ -38,7 +39,7 @@ export default function App() {
   }
   function nextRound() { setRound(r => (r + 1) % prompts.length); setAnswers([]); setPhase('answer'); }
 
-  if (isJoin) return (
+  if (showJoin) return (
     <main className="page-shell app-screen">
       <nav className="topbar"><a className="brand" href="/"><span className="brand-mark"><Sparkles size={19}/></span>spark<span className="brand-light">party</span></a><span className="top-note">ИГРОК</span></nav>
       <section className="game-card join-card">
@@ -46,8 +47,9 @@ export default function App() {
         <h1 className="screen-title">Твой ход<br/><span>влиться в тусовку.</span></h1>
         <label>Код комнаты<input value={roomCode} onChange={e => setRoomCode(e.target.value.toUpperCase())} maxLength={6} placeholder="Например, A7K9Q2"/></label>
         <label>Твой никнейм<input value={name} onChange={e => setName(e.target.value)} maxLength={18} placeholder="Как тебя называть?"/></label>
-        <button className="primary-button full-button" onClick={joinRoom}>Подключиться <ArrowUpRight size={18}/></button>
-        {players.some(p => p.name === name.trim()) && <p className="success-note">Ты добавлен в локальное демо-лобби. Для общего подключения ещё нужен сервер.</p>}
+        <button className="primary-button full-button" onClick={joinRoom} disabled={!roomCode.trim() || !name.trim()}>Подключиться <ArrowUpRight size={18}/></button>
+        {joinAttempted && <p className="success-note">Форма готова, но реальное подключение пока не включено: сервер комнат ещё не подключён.</p>}
+        <button className="text-button" onClick={() => { setShowJoin(false); setJoinAttempted(false); }}><ArrowLeft size={15}/> На главную</button>
       </section>
     </main>
   );
@@ -56,7 +58,7 @@ export default function App() {
     <main className="page-shell">
       <nav className="topbar"><a className="brand" href="/"><span className="brand-mark"><Sparkles size={19}/></span>spark<span className="brand-light">party</span></a><span className="top-note"><span className="status-dot"/> PARTY MODE, ANYWHERE</span></nav>
       {!roomCode ? <section className="hero">
-        <div className="hero-copy"><div className="eyebrow"><span className="eyebrow-line"/> ВАША КОМПАНИЯ — ВАШИ ПРАВИЛА</div><h1>Один экран.<br/><span>Все в игре.</span></h1><p className="hero-text">Собирайте друзей, подключайте телефоны и превращайте обычный вечер в настоящую игровую вечеринку.</p><div className="hero-actions"><button className="primary-button" onClick={createRoom}>Создать комнату <ArrowUpRight size={18}/></button><span className="no-download"><span className="tiny-check">✓</span> Ничего не нужно скачивать</span></div></div>
+        <div className="hero-copy"><div className="eyebrow"><span className="eyebrow-line"/> ВАША КОМПАНИЯ — ВАШИ ПРАВИЛА</div><h1>Один экран.<br/><span>Все в игре.</span></h1><p className="hero-text">Собирайте друзей, подключайте телефоны и превращайте обычный вечер в настоящую игровую вечеринку.</p><div className="hero-actions"><button className="primary-button" onClick={createRoom}>Создать комнату <ArrowUpRight size={18}/></button><button className="secondary-button" onClick={() => setShowJoin(true)}>Войти по коду <Users size={17}/></button><span className="no-download"><span className="tiny-check">✓</span> Ничего не нужно скачивать</span></div></div>
         <div className="visual-wrap" aria-hidden="true"><div className="orbit orbit-one"/><div className="orbit orbit-two"/><div className="spark-core"><Sparkles size={54}/></div><div className="float-card card-screen"><MonitorPlay size={19}/><span>БОЛЬШОЙ ЭКРАН</span></div><div className="float-card card-phone"><Smartphone size={19}/><span>ТВОЙ ТЕЛЕФОН</span></div><div className="float-card card-people"><Users size={18}/><span>ВСЯ КОМПАНИЯ</span></div><span className="star star-a">✳</span><span className="star star-b">✦</span><span className="star star-c">✧</span></div>
       </section> : <section className="room-panel game-room">
         <div className="room-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> КОМНАТА ВЕДУЩЕГО</div><h2>{phase === 'lobby' ? 'Зовите своих!' : phase === 'answer' ? 'Раунд начался!' : 'Ответы собраны!'}</h2></div><span className="room-live"><span className="status-dot"/> ЛОКАЛЬНОЕ ДЕМО</span></div>
