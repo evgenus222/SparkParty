@@ -95,6 +95,7 @@ export class RoomDurableObject {
       const existing=room.answers.find(a=>a.playerId===player.id);
       if(existing) existing.text=answer;
       else room.answers.push({playerId:player.id,playerName:player.name,text:answer});
+      if(room.players.length > 0 && room.answers.length >= room.players.length) room.status='results';
       await this.state.storage.put('room',room);
       return json({ok:true});
     }
