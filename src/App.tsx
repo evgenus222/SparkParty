@@ -5,6 +5,9 @@ type Phase = 'lobby' | 'answer' | 'results';
 type Player = { id: string; name: string; joinedAt?: number };
 type RoomState = { code: string; status: Phase; round: number; prompt: string; players: Player[]; answers: { playerId: string; playerName: string; text: string }[] };
 const API = 'https://spark-party-realtime.evgenusmap.workers.dev';
+const BUILD_NUMBER = import.meta.env.VITE_APP_BUILD || 'local';
+const BUILD_COMMIT = import.meta.env.VITE_APP_COMMIT?.slice(0, 7) || 'dev';
+const APP_VERSION = '0.1.0';
 const prompts = [
   'Придумайте самое нелепое название для этой вечеринки.',
   'Что точно нельзя говорить на первом свидании?',
@@ -101,7 +104,6 @@ export default function App() {
       setRoomCode(code);
       setPlayerId(result.playerId);
       setJoined(true);
-      setJoinAttempted(false);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Не удалось войти в комнату.');
     } finally { setBusy(false); }
@@ -160,6 +162,7 @@ export default function App() {
           <button className="primary-button full-button" onClick={joinRoom} disabled={busy || roomCode.trim().length !== 6 || !name.trim()}> {busy ? 'Подключаем…' : 'Подключиться'} <ArrowUpRight size={18}/></button>
         </>}
         {error && <p className="success-note">{error}</p>}
+        <div className="build-version" title={`Сборка ${BUILD_NUMBER} · коммит ${BUILD_COMMIT}`}>v{APP_VERSION} · #{BUILD_NUMBER} · {BUILD_COMMIT}</div>
         <button className="text-button" onClick={() => { setShowJoin(false); setJoined(false); setError(''); }}><ArrowLeft size={15}/> На главную</button>
       </section>
     </main>
@@ -177,17 +180,18 @@ export default function App() {
         <button className="room-code" onClick={copyCode}>{roomCode.split('').map((letter,i)=><span key={i}>{letter}</span>)}</button>
         <div className="room-footer"><span>{copied ? '✓ Код скопирован' : 'Нажмите на код, чтобы скопировать'}</span><span className="room-link">/ ?join</span></div>
         {phase === 'lobby' ? <>
-          <div className="players-box"><div className="players-title"><Users size={17}/> Игроки <b>{players.length}</b></div>{players.length ? players.map((p,i)=><div className="player-row" key={p.id}><span className="player-avatar">{p.name.slice(0,1).toUpperCase()}</span>{p.name}<span className="player-wait">В лобби</span></div>) : <p className="empty-players">Пока тихо. Самое время позвать компанию!</p>}</div>
+          <div className="players-box"><div className="players-title"><Users size={17}/> Игроки <b>{players.length}</b></div>{players.length ? players.map(p=><div className="player-row" key={p.id}><span className="player-avatar">{p.name.slice(0,1).toUpperCase()}</span>{p.name}<span className="player-wait">В лобби</span></div>) : <p className="empty-players">Пока тихо. Самое время позвать компанию!</p>}</div>
           <button className="primary-button full-button" onClick={startGame} disabled={busy || players.length === 0}>{busy ? 'Запускаем…' : 'Начать первую игру'} <ArrowUpRight size={18}/></button>
         </> : <>
           <div className="prompt-card"><span className="step-number">ИГРА 01 · ДОПОЛНИ ФРАЗУ · РАУНД {round+1}</span><h2>{roomState?.prompt || prompts[round % prompts.length]}</h2><p>Ответы игроков появятся здесь автоматически.</p></div>
-          <div className="answers-list">{answers.length ? answers.map((item,i)=><div className="answer-tile" key={item.playerId}><span>{item.playerName.toUpperCase()}</span>{item.text}</div>) : <p className="empty-players">Пока никто не отправил ответ.</p>}</div>
+          <div className="answers-list">{answers.length ? answers.map(item=><div className="answer-tile" key={item.playerId}><span>{item.playerName.toUpperCase()}</span>{item.text}</div>) : <p className="empty-players">Пока никто не отправил ответ.</p>}</div>
           <button className="primary-button full-button" onClick={nextRound} disabled={busy}>{busy ? 'Загружаем…' : phase === 'results' ? 'Следующий раунд' : 'Завершить раунд'} <ArrowUpRight size={18}/></button>
         </>}
         {error && <p className="success-note">{error}</p>}
         <p className="prototype-note">Комната работает через интернет. Игроки подключаются по коду, а список участников и ответы обновляются автоматически.</p>
       </section>}
       <section className="how-section"><div className="section-heading"><div className="eyebrow"><span className="eyebrow-line"/> ПЕРВАЯ ИГРА</div><h2>Дополните фразу. Удивите всех.</h2></div><div className="steps"><article className="step-card"><div className="step-icon"><Crown size={22}/></div><span className="step-number">01 / ВЕДУЩИЙ</span><h3>Создай комнату</h3><p>Получи код и выведи игровой экран на телевизор или стрим.</p></article><article className="step-card"><div className="step-icon"><Smartphone size={22}/></div><span className="step-number">02 / ИГРОКИ</span><h3>Подключите телефоны</h3><p>Каждый участник заходит в браузере и отправляет свой ответ.</p></article><article className="step-card"><div className="step-icon"><Gamepad2 size={22}/></div><span className="step-number">03 / ВСЕ ВМЕСТЕ</span><h3>Выберите смешное</h3><p>Сравните ответы и устройте голосование за лучший.</p></article></div></section>
+      <div className="build-version" title={`Сборка ${BUILD_NUMBER} · коммит ${BUILD_COMMIT}`}>v{APP_VERSION} · #{BUILD_NUMBER} · {BUILD_COMMIT}</div>
       <footer><a className="brand footer-brand" href="/"><span className="brand-mark"><Sparkles size={15}/></span> spark<span className="brand-light">party</span></a><span>Сделано для хороших компаний.</span><span className="footer-status"><Wifi size={14}/> BROWSER PARTY PLATFORM</span></footer>
     </main>
   );
