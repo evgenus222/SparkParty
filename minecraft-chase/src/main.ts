@@ -84,6 +84,23 @@ for (let i = 0; i < 34; i++) {
   skyline.add(building);
 }
 scene.add(skyline);
+// Street-level details make the city feel populated without expensive shadow rendering.
+const streetDetails = new THREE.Group();
+for (let i = 0; i < 22; i++) {
+  const side = i % 2 ? 1 : -1;
+  const z = -i * 15 - 5;
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.1, 5.2, 6), material(0x263346));
+  pole.position.set(side * 7.25, 2.6, z); streetDetails.add(pole);
+  const arm = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.09, 0.1), material(0x263346));
+  arm.position.set(side * 6.85, 5.05, z); streetDetails.add(arm);
+  const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.13, 0.35), new THREE.MeshBasicMaterial({ color: 0xffd68a }));
+  lamp.position.set(side * 6.45, 4.98, z); streetDetails.add(lamp);
+  const trunk = new THREE.Mesh(new THREE.BoxGeometry(0.35, 1.5, 0.35), material(0x76513b));
+  trunk.position.set(side * 8.4, 0.75, z - 6); streetDetails.add(trunk);
+  const crown = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.8, 1.7), material(i % 3 ? 0x397d59 : 0x4c8a60));
+  crown.position.set(side * 8.4, 2.15, z - 6); streetDetails.add(crown);
+}
+scene.add(streetDetails);
 
 const box = (parent: THREE.Object3D, w: number, h: number, d: number, color: number,
   x: number, y: number, z: number, roughness = 0.82) => {
@@ -449,6 +466,10 @@ function animate(now: number) {
       building.position.z += speed * dt * 0.7;
       if (building.position.z > 18) building.position.z -= 340;
     }
+    for (const detail of streetDetails.children) {
+      detail.position.z += speed * dt * 0.82;
+      if (detail.position.z > 16) detail.position.z -= 330;
+    }
 
     player.position.x = THREE.MathUtils.damp(player.position.x, laneX[lane], 13, dt);
     jump = Math.max(0, jump - dt);
@@ -486,6 +507,16 @@ function animate(now: number) {
       const obstacle = obstacles[i];
       obstacle.z += speed * dt;
       obstacle.mesh.position.z = obstacle.z;
+      if (obstacle.kind === 'creeper' && !obstacle.mesh.userData.exploded && obstacle.z > -1.2) {
+        obstacle.mesh.userData.exploded = true;
+        const blast = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 10), new THREE.MeshBasicMaterial({ color: 0x9cff72, transparent: true, opacity: 0.65, wireframe: true }));
+        blast.position.set(obstacle.mesh.position.x, 1.1, obstacle.z); blast.scale.setScalar(4.2); scene.add(blast);
+        window.setTimeout(() => scene.remove(blast), 240);
+        showEvent('КРИПЕР ВЗОРВАЛСЯ!'); beep(95, 0.28); shake = 0.38;
+        const inBlast = Math.abs(player.position.x - obstacle.mesh.position.x) < 4.2 && Math.abs(player.position.z - obstacle.z) < 4.8;
+        if (inBlast) { finish(); break; }
+        scene.remove(obstacle.mesh); obstacles.splice(i, 1); continue;
+      }
       if (obstacle.kind === 'energy') {
         obstacle.mesh.rotation.y += dt * 2.6;
         obstacle.mesh.position.y = 0.15 + Math.sin(time * 4 + obstacle.z) * 0.12;
