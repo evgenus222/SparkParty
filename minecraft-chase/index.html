@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#101522" />
+    <meta name="description" content="Кубический беспредел — браузерная 3D-погоня по Minecraft-мегаполису." />
+    <title>Кубический беспредел</title>
+  </head>
+  <body>
+    <div id="game"></div>
+    <div class="vignette"></div>
+    <header class="topbar">
+      <a class="brand" href="./"><span class="brand-mark">⚡</span><span>КУБИЧЕСКИЙ<br><b>БЕСПРЕДЕЛ</b></span></a>
+      <div class="hud">
+        <div class="hud-item"><small>ДИСТАНЦИЯ</small><strong id="distance">0 м</strong></div>
+        <div class="hud-item"><small>МОНЕТЫ</small><strong id="coins">0</strong></div>
+        <button id="sound" class="icon-button" aria-label="Звук">♫</button>
+      </div>
+    </header>
+    <main>
+      <section id="start-screen" class="screen">
+        <div class="eyebrow"><span class="live-dot"></span> ГОРОД НЕ СПИТ. ПОЛИЦИЯ ТОЖЕ.</div>
+        <h1>ТЕБЕ<br><em>КОНЕЦ.</em></h1>
+        <p class="lead">Ты просто вышел за хлебом.<br>Но у толстого полицейского другие планы.</p>
+        <button id="start" class="primary-button">НАЧАТЬ ПОБЕГ <span>↗</span></button>
+        <div class="controls-hint">← → СМЕНА ПОЛОСЫ <i>•</i> SPACE ПРЫЖОК <i>•</i> ↓ ПОДКАТ</div>
+      </section>
+      <section id="pause-screen" class="screen hidden compact-screen">
+        <div class="eyebrow">ПЕРЕДЫШКА. НЕНАДОЛГО.</div><h2>ПАУЗА</h2>
+        <button id="resume" class="primary-button">ПРОДОЛЖИТЬ</button>
+      </section>
+      <section id="gameover-screen" class="screen hidden compact-screen">
+        <div class="eyebrow">ПОЛИЦЕЙСКИЙ ДОВОЛЕН. ПОКА ЧТО.</div><h2>ПОПАЛСЯ!</h2>
+        <p class="lead">Ты пробежал <b id="final-distance">0 м</b> и собрал <b id="final-coins">0</b> монет.</p>
+        <button id="restart" class="primary-button">РЕВАНШ <span>↻</span></button>
+      </section>
+    </main>
+    <div class="bottom-hint" id="bottom-hint">СОБИРАЙ МОНЕТЫ. НЕ СОБИРАЙ БАМПЕРЫ.</div>
+    <div class="mobile-controls" id="mobile-controls">
+      <button data-action="left" aria-label="Влево">←</button>
+      <button data-action="jump" aria-label="Прыжок">↑</button>
+      <button data-action="slide" aria-label="Подкат">↓</button>
+      <button data-action="right" aria-label="Вправо">→</button>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
