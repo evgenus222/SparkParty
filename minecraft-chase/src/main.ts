@@ -170,7 +170,9 @@ let shake = 0;
 let lastTime = performance.now();
 let soundOn = true;
 let audio: AudioContext | null = null;
-const jets: { mesh: THREE.Group; x: number; z: number; direction: number; checked: boolean }[] = [];
+const jets: { mesh: THREE.Group; x: number; z: number; direction: number; checked: boolean; bombed: boolean }[] = [];
+type Bomb = { mesh: THREE.Group; x: number; z: number; y: number; vy: number; landed: boolean; fuse: number };
+const bombs: Bomb[] = [];
 
 function showEvent(message: string) {
   hint.textContent = message;
@@ -276,6 +278,19 @@ function spawn(kind?: ObstacleKind, forcedLane?: number) {
   obstacles.push({ mesh: g, lane: laneIndex, z: -82, kind: k, checked: false });
 }
 
+function makeBomb() {
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.22, 0.62, 8), material(0x263344, 0.48, 0.35));
+  body.rotation.z = Math.PI / 2; g.add(body);
+  const tip = new THREE.Mesh(new THREE.ConeGeometry(0.19, 0.28, 8), material(0x53677c));
+  tip.rotation.z = -Math.PI / 2; tip.position.x = 0.42; g.add(tip);
+  return g;
+}
+function dropBomb(x: number) {
+  const mesh = makeBomb(); mesh.position.set(x, 7.2, -13); scene.add(mesh);
+  bombs.push({ mesh, x, z: -13, y: 7.2, vy: 0, landed: false, fuse: 1.25 });
+  showEvent('БОМБАРДИРОВКА! СМОТРИ ПОД НОГИ!'); beep(250, 0.12);
+}
 function makeJet() {
   const g = new THREE.Group();
   const fuselage = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.48, 4.8), material(0x65788e, 0.55, 0.45));
@@ -297,7 +312,7 @@ function spawnJet() {
   jet.position.set(-18, 8.5, -17);
   jet.rotation.y = Math.PI / 2;
   scene.add(jet);
-  jets.push({ mesh: jet, x: -18, z: -17, direction: 1, checked: false });
+  jets.push({ mesh: jet, x: -18, z: -17, direction: 1, checked: false, bombed: false });
   showEvent('ВНИМАНИЕ! ВОЗДУШНЫЙ ТРАФИК. ПРИГНИСЬ!');
   beep(330, 0.18);
 }
@@ -307,6 +322,8 @@ function clearWorld() {
   obstacles.length = 0;
   for (const jet of jets) scene.remove(jet.mesh);
   jets.length = 0;
+  for (const bomb of bombs) scene.remove(bomb.mesh);
+  bombs.length = 0;
 }
 function updateHud() {
   distanceEl.textContent = Math.floor(score) + ' м';
@@ -450,6 +467,21 @@ function animate(now: number) {
     police.position.z = THREE.MathUtils.damp(police.position.z, 5.65 + Math.sin(time * 2) * 0.12 - policePressure * 0.35, 2.2, dt);
     police.rotation.z = Math.sin(time * 9) * 0.035;
 
+    for (let i = bombs.length - 1; i >= 0; i--) {
+      const bomb = bombs[i];
+      if (!bomb.landed) {
+        bomb.vy -= 17 * dt; bomb.y += bomb.vy * dt; bomb.z += speed * dt * 0.22;
+        bomb.mesh.position.set(bomb.x, Math.max(0.28, bomb.y), bomb.z); bomb.mesh.rotation.z += dt * 2.2;
+        if (bomb.y <= 0.28) { bomb.y = 0.28; bomb.landed = true; bomb.fuse = 1.25; showEvent('БОМБА НА ДОРОГЕ! ОБЪЕЗЖАЙ!'); }
+      } else {
+        bomb.fuse -= dt; bomb.z += speed * dt; bomb.mesh.position.z = bomb.z; bomb.mesh.rotation.y += dt * 2.5;
+        if (Math.abs(player.position.x - bomb.x) < 1.55 && Math.abs(player.position.z - bomb.z) < 1.65 && jump < 0.2) {
+          scene.remove(bomb.mesh); bombs.splice(i, 1); showEvent('БА-БАХ! ТЫ ПОПАЛ ПОД БОМБУ.'); finish(); break;
+        }
+        if (bomb.fuse <= 0 || bomb.z > 15) { scene.remove(bomb.mesh); bombs.splice(i, 1); }
+      }
+    }
+
     for (let i = obstacles.length - 1; i >= 0; i--) {
       const obstacle = obstacles[i];
       obstacle.z += speed * dt;
@@ -485,6 +517,7 @@ function animate(now: number) {
       jet.mesh.position.x = jet.x;
       jet.mesh.position.z = jet.z + Math.sin(time * 4) * 0.25;
       jet.mesh.rotation.z = Math.sin(time * 5) * 0.035;
+      if (!jet.bombed && jet.x > -11) { jet.bombed = true; dropBomb(laneX[Math.floor(Math.random() * 3)]); dropBomb(laneX[Math.floor(Math.random() * 3)]); }
       if (!jet.checked && jet.x > laneX[lane] - 2 && jet.x < laneX[lane] + 2) {
         jet.checked = true;
         if (jump < 0.1 && sliding < 0.1) {
