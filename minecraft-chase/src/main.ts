@@ -1,194 +1,539 @@
 import * as THREE from 'three';
 import './style.css';
 
-const root = document.querySelector<HTMLDivElement>('#game')!;
-const distanceEl = document.querySelector<HTMLElement>('#distance')!;
-const coinsEl = document.querySelector<HTMLElement>('#coins')!;
-const startScreen = document.querySelector<HTMLElement>('#start-screen')!;
-const pauseScreen = document.querySelector<HTMLElement>('#pause-screen')!;
-const overScreen = document.querySelector<HTMLElement>('#gameover-screen')!;
-const mobileControls = document.querySelector<HTMLElement>('#mobile-controls')!;
+const $ = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
+const root = $('#game');
+const distanceEl = $('#distance');
+const coinsEl = $('#coins');
+const startScreen = $('#start-screen');
+const pauseScreen = $('#pause-screen');
+const overScreen = $('#gameover-screen');
+const mobileControls = $('#mobile-controls');
+const hint = $('#bottom-hint');
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x9ac4dc);
-scene.fog = new THREE.Fog(0x9ac4dc, 30, 105);
-const camera = new THREE.PerspectiveCamera(58, innerWidth / innerHeight, 0.1, 180);
-camera.position.set(0, 6.2, 11.5);
-camera.lookAt(0, 1.4, -5);
+scene.background = new THREE.Color(0x91b7d0);
+scene.fog = new THREE.Fog(0x91b7d0, 38, 125);
+const camera = new THREE.PerspectiveCamera(57, innerWidth / innerHeight, 0.1, 220);
+camera.position.set(0, 6.4, 12.2);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.7));
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.65));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.12;
+renderer.toneMappingExposure = 1.18;
 root.appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xd9edff, 0x536078, 2.0));
-const sun = new THREE.DirectionalLight(0xffe0b0, 3.2);
-sun.position.set(-12, 24, 12);
+scene.add(new THREE.HemisphereLight(0xd9efff, 0x47546c, 2.15));
+const sun = new THREE.DirectionalLight(0xffdfb1, 3.1);
+sun.position.set(-14, 25, 12);
 sun.castShadow = true;
 sun.shadow.mapSize.set(1024, 1024);
 scene.add(sun);
 
-const mat = (color: number, roughness = 0.9) => new THREE.MeshStandardMaterial({ color, roughness });
-const asphalt = mat(0x343b49), sidewalk = mat(0x777e89), white = mat(0xf1f0df);
-const road = new THREE.Mesh(new THREE.BoxGeometry(11, 0.3, 150), asphalt);
-road.position.set(0, -0.18, -55); road.receiveShadow = true; scene.add(road);
-for (const x of [-5.7, 5.7]) {
-  const curb = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.55, 150), sidewalk);
-  curb.position.set(x, 0.05, -55); curb.receiveShadow = true; scene.add(curb);
+const material = (color: number, roughness = 0.82, metalness = 0) =>
+  new THREE.MeshStandardMaterial({ color, roughness, metalness });
+const asphalt = material(0x293443);
+const sidewalk = material(0x7d8996);
+const lanePaint = material(0xf4e8c9);
+const glowYellow = new THREE.MeshStandardMaterial({ color: 0xffc64b, emissive: 0xff8b18, emissiveIntensity: 1.4 });
+const glowCyan = new THREE.MeshStandardMaterial({ color: 0x5ce8ff, emissive: 0x009dff, emissiveIntensity: 1.3 });
+
+const road = new THREE.Mesh(new THREE.BoxGeometry(11.4, 0.34, 190), asphalt);
+road.position.set(0, -0.2, -75);
+road.receiveShadow = true;
+scene.add(road);
+for (const x of [-6.05, 6.05]) {
+  const curb = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.5, 190), sidewalk);
+  curb.position.set(x, 0.02, -75);
+  curb.receiveShadow = true;
+  scene.add(curb);
 }
 const laneMarks: THREE.Mesh[] = [];
-for (let z = 8; z > -145; z -= 8) for (const x of [-1.85, 1.85]) {
-  const mark = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.025, 3.1), white);
-  mark.position.set(x, -0.015, z); scene.add(mark); laneMarks.push(mark);
+for (let z = 10; z > -185; z -= 8) for (const x of [-1.9, 1.9]) {
+  const mark = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.025, 3.2), lanePaint);
+  mark.position.set(x, 0, z);
+  scene.add(mark);
+  laneMarks.push(mark);
 }
-const buildingMats = [0x52667d,0x687a8e,0x394b65,0x8c7669,0x4c5c6e].map(c=>mat(c));
-const buildings: THREE.Group[] = [];
-for (let side of [-1,1]) for (let i=0;i<18;i++) {
-  const g = new THREE.Group();
-  const w = 3 + Math.random()*3, h = 7 + Math.random()*19, d = 5 + Math.random()*5;
-  const body = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), buildingMats[Math.floor(Math.random()*buildingMats.length)]);
-  body.position.y=h/2; body.castShadow=true; body.receiveShadow=true; g.add(body);
-  const rows = Math.floor(h/2.5);
-  for(let y=1;y<rows;y++) for(let x=-1;x<=1;x++) {
-    const win = new THREE.Mesh(new THREE.BoxGeometry(0.48,0.7,0.04), mat(Math.random()>.35?0xffd98a:0x9ed9ed,0.35));
-    win.position.set(x*w/3,y*2.35, d/2+0.025); g.add(win);
+
+// A distant skyline gives the road a proper city silhouette.
+const skyline = new THREE.Group();
+for (let i = 0; i < 34; i++) {
+  const side = i % 2 ? 1 : -1;
+  const w = 3 + Math.random() * 3.5;
+  const h = 12 + Math.random() * 30;
+  const d = 5 + Math.random() * 5;
+  const colors = [0x354a63, 0x52667d, 0x66788a, 0x39465b, 0x796c67];
+  const building = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material(colors[i % colors.length]));
+  body.position.y = h / 2;
+  body.castShadow = true;
+  building.add(body);
+  const windowMat = new THREE.MeshStandardMaterial({ color: 0xffd88a, emissive: 0x8e571e, emissiveIntensity: 0.22 });
+  for (let row = 1; row < h / 2.6; row++) {
+    for (let col = -1; col <= 1; col++) {
+      const windowMesh = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.7, 0.045), windowMat);
+      windowMesh.position.set(col * w / 3, row * 2.35, d / 2 + 0.03);
+      building.add(windowMesh);
+    }
   }
-  g.position.set(side*(8.4+Math.random()*1.8),0,-i*9-8); scene.add(g); buildings.push(g);
+  building.position.set(side * (8.4 + Math.random() * 2.5), 0, -i * 10 - 8);
+  skyline.add(building);
 }
-const block = (w:number,h:number,d:number,color:number,x:number,y:number,z:number,parent:THREE.Object3D) => {
-  const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color));
-  m.position.set(x,y,z); m.castShadow=true; m.receiveShadow=true; parent.add(m); return m;
+scene.add(skyline);
+
+const box = (parent: THREE.Object3D, w: number, h: number, d: number, color: number,
+  x: number, y: number, z: number, roughness = 0.82) => {
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material(color, roughness));
+  mesh.position.set(x, y, z);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  parent.add(mesh);
+  return mesh;
 };
 
-function makeRunner(): THREE.Group {
+function makeRunner() {
   const g = new THREE.Group();
-  const skin=0xd49b78, dark=0x20232b, plaid=0x8c7057, cream=0xc9b89d;
-  block(0.72,0.82,0.38,0x171b25,0,1.08,0,g);
-  block(0.82,0.9,0.18,plaid,0,1.12,0.2,g);
-  for(let y=0.78;y<1.53;y+=0.22) block(0.84,0.035,0.19,cream,0,y,0.3,g);
-  for(let x of [-0.2,0.2]) block(0.035,0.86,0.2,0x3b3028,x,1.12,0.31,g);
-  block(0.56,0.58,0.52,skin,0,1.83,0,g);
-  block(0.59,0.16,0.54,0x76513b,0,2.13,0,g);
-  block(0.6,0.18,0.56,0x76513b,0,1.59,0,g);
-  block(0.09,0.1,0.035,0x171717,-0.14,1.9,0.27,g);
-  block(0.09,0.1,0.035,0x171717,0.14,1.9,0.27,g);
-  block(0.08,0.055,0.04,0x36231e,0,1.74,0.29,g);
-  for(let x of [-0.22,0.22]) {
-    const leg=block(0.24,0.64,0.27,0x242b3b,x,0.37,0,g);
-    leg.userData.baseY=0.37;
-    block(0.28,0.17,0.42,0x151923,x,0.09,0.07,g);
-    const arm=block(0.22,0.7,0.25,plaid,x*2,1.12,0,g);
-    arm.userData.side=x;
+  box(g, 0.78, 0.84, 0.4, 0x171b25, 0, 1.1, 0);
+  box(g, 0.86, 0.92, 0.2, 0x8b7058, 0, 1.12, 0.2);
+  for (let y = 0.77; y < 1.55; y += 0.22) box(g, 0.87, 0.035, 0.22, 0xcbb99c, 0, y, 0.31);
+  for (const x of [-0.22, 0.22]) box(g, 0.035, 0.86, 0.2, 0x3c3028, x, 1.12, 0.32);
+  box(g, 0.58, 0.6, 0.54, 0xd49b78, 0, 1.86, 0);
+  box(g, 0.61, 0.17, 0.56, 0x76513b, 0, 2.13, 0);
+  box(g, 0.62, 0.17, 0.56, 0x76513b, 0, 1.59, 0);
+  box(g, 0.09, 0.1, 0.04, 0x171717, -0.14, 1.92, 0.28);
+  box(g, 0.09, 0.1, 0.04, 0x171717, 0.14, 1.92, 0.28);
+  box(g, 0.08, 0.05, 0.04, 0x36231e, 0, 1.74, 0.3);
+  const legs: THREE.Group[] = [];
+  const arms: THREE.Group[] = [];
+  for (const x of [-0.22, 0.22]) {
+    const leg = new THREE.Group();
+    box(leg, 0.24, 0.62, 0.27, 0x242b3b, 0, -0.28, 0);
+    box(leg, 0.29, 0.17, 0.42, 0x151923, 0, -0.55, 0.08);
+    leg.position.set(x, 0.65, 0);
+    g.add(leg); legs.push(leg);
+    const arm = new THREE.Group();
+    box(arm, 0.22, 0.66, 0.25, 0x8b7058, 0, -0.31, 0);
+    arm.position.set(x * 2.25, 1.48, 0);
+    g.add(arm); arms.push(arm);
+  }
+  g.userData.legs = legs;
+  g.userData.arms = arms;
+  return g;
+}
+const player = makeRunner();
+player.position.set(0, 0, 3.3);
+scene.add(player);
+
+function makeOfficer() {
+  const g = new THREE.Group();
+  box(g, 1.02, 1.12, 0.56, 0x263e63, 0, 1.08, 0);
+  box(g, 0.68, 0.64, 0.6, 0xd3a17e, 0, 1.88, 0);
+  box(g, 0.76, 0.22, 0.66, 0x172b4b, 0, 2.2, 0);
+  box(g, 0.2, 0.15, 0.2, 0x172b4b, 0, 2.48, 0);
+  box(g, 0.11, 0.09, 0.04, 0x161616, -0.17, 1.93, 0.31);
+  box(g, 0.11, 0.09, 0.04, 0x161616, 0.17, 1.93, 0.31);
+  box(g, 0.18, 0.2, 0.04, 0xffd34d, 0.25, 1.4, 0.3);
+  // A deliberately oversized belly makes the pursuer readable at a glance.
+  const belly = new THREE.Mesh(new THREE.SphereGeometry(0.64, 10, 8), material(0x263e63));
+  belly.scale.set(1.05, 0.78, 0.62);
+  belly.position.set(0, 0.95, 0.25);
+  belly.castShadow = true;
+  g.add(belly);
+  return g;
+}
+const police = makeOfficer();
+police.position.set(0, 0, 6.2);
+scene.add(police);
+
+type ObstacleKind = 'barrier' | 'crate' | 'car' | 'bus' | 'hole' | 'creeper' | 'energy' | 'mafia';
+type Obstacle = { mesh: THREE.Group; lane: number; z: number; kind: ObstacleKind; checked: boolean };
+const obstacles: Obstacle[] = [];
+const laneX = [-3.65, 0, 3.65];
+let lane = 1;
+let running = false;
+let paused = false;
+let score = 0;
+let energy = 0;
+let speed = 19;
+let jump = 0;
+let sliding = 0;
+let policePressure = 0;
+let spawnTimer = 0.55;
+let jetTimer = 13;
+let mafiaTimer = 0;
+let eventTextTimer = 0;
+let shake = 0;
+let lastTime = performance.now();
+let soundOn = true;
+let audio: AudioContext | null = null;
+const jets: { mesh: THREE.Group; x: number; z: number; direction: number; checked: boolean }[] = [];
+
+function showEvent(message: string) {
+  hint.textContent = message;
+  eventTextTimer = 2.5;
+}
+function beep(frequency = 540, duration = 0.08) {
+  if (!soundOn) return;
+  try {
+    audio ??= new AudioContext();
+    if (audio.state === 'suspended') void audio.resume();
+    const oscillator = audio.createOscillator();
+    const gain = audio.createGain();
+    oscillator.frequency.value = frequency;
+    oscillator.type = 'triangle';
+    gain.gain.setValueAtTime(0.045, audio.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + duration);
+    oscillator.connect(gain); gain.connect(audio.destination);
+    oscillator.start(); oscillator.stop(audio.currentTime + duration);
+  } catch { /* Audio is optional; gameplay must continue if the browser blocks it. */ }
+}
+
+function makeEnergyBottle() {
+  const g = new THREE.Group();
+  const glass = new THREE.MeshStandardMaterial({ color: 0x65e7f2, roughness: 0.22, metalness: 0.18, transparent: true, opacity: 0.88, emissive: 0x087d9b, emissiveIntensity: 0.7 });
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.25, 0.78, 8), glass);
+  body.position.y = 0.52; g.add(body);
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.16, 0.2, 8), glass);
+  neck.position.y = 1.0; g.add(neck);
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.12, 8), material(0xffc64b, 0.35, 0.2));
+  cap.position.y = 1.16; g.add(cap);
+  const label = new THREE.Mesh(new THREE.BoxGeometry(0.39, 0.24, 0.025), new THREE.MeshStandardMaterial({ color: 0xffd44f, emissive: 0x9b5800, emissiveIntensity: 0.45 }));
+  label.position.set(0, 0.55, 0.225); g.add(label);
+  const bolt = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.19, 4), material(0x263044));
+  bolt.rotation.z = Math.PI; bolt.position.set(0, 0.55, 0.25); g.add(bolt);
+  const halo = new THREE.Mesh(new THREE.TorusGeometry(0.48, 0.035, 6, 20), glowCyan);
+  halo.rotation.x = Math.PI / 2; halo.position.y = 0.58; g.add(halo);
+  return g;
+}
+
+function makeCar(color: number, mafia = false) {
+  const g = new THREE.Group();
+  box(g, mafia ? 2.05 : 1.9, 0.72, 3.35, color, 0, 0.66, 0);
+  box(g, 1.48, 0.68, 1.62, mafia ? 0x151b27 : 0x9bd5e6, 0, 1.31, -0.18);
+  for (const x of [-0.72, 0.72]) for (const z of [-1.05, 1.05]) {
+    const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.16, 10), material(0x11151c));
+    wheel.rotation.z = Math.PI / 2; wheel.position.set(x, 0.35, z); g.add(wheel);
+  }
+  if (mafia) {
+    for (const x of [-0.48, 0.48]) {
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.32, 0.28), material(0xd4a17d));
+      head.position.set(x, 1.28, 0.45); g.add(head);
+      box(g, 0.38, 0.15, 0.34, 0x11131b, x, 1.47, 0.45);
+    }
+    const grille = box(g, 1.2, 0.18, 0.05, 0x080b10, 0, 0.55, 1.69);
+    grille.material = new THREE.MeshStandardMaterial({ color: 0x080b10, metalness: 0.8 });
   }
   return g;
 }
-const player=makeRunner(); player.position.set(0,0,3.3); scene.add(player);
-const police=new THREE.Group();
-block(0.85,0.95,0.48,0x263e63,0,1.05,0,police);
-block(0.6,0.58,0.55,0xd3a17e,0,1.82,0,police);
-block(0.64,0.2,0.6,0x172b4b,0,2.17,0,police);
-block(0.18,0.16,0.18,0x172b4b,0,2.48,0,police);
-block(0.1,0.09,0.04,0x161616,-0.15,1.88,0.29,police);
-block(0.1,0.09,0.04,0x161616,0.15,1.88,0.29,police);
-const badge=block(0.16,0.2,0.035,0xffd34d,0.24,1.35,0.25,police);
-police.position.set(0,0,6.1); scene.add(police);
 
-type Obstacle={mesh:THREE.Group,x:number,z:number,kind:'barrier'|'crate'|'car'|'coin',passed:boolean};
-const obstacles:Obstacle[]=[];
-const laneX=[-3.5,0,3.5];
-let lane=1, running=false, paused=false, gameOver=false, score=0, coins=0, speed=19;
-let jump=0, sliding=0, policeCatch=0, spawnTimer=0, lastTime=0;
-const clock=new THREE.Clock();
-function spawn(kind?:Obstacle['kind']) {
-  const k=kind??(['barrier','crate','car','coin'][Math.floor(Math.random()*4)] as Obstacle['kind']);
-  const x=laneX[Math.floor(Math.random()*3)];
-  const g=new THREE.Group();
-  if(k==='barrier') { block(2.2,0.85,0.55,0xf0b43d,0,0.43,0,g); block(2.2,0.16,0.57,0xe9e9df,0,0.83,0,g); }
-  if(k==='crate') { block(1.25,1.25,1.25,0x9a633c,0,0.63,0,g); block(1.28,0.12,1.28,0xd19a5e,0,0.63,0,g); }
-  if(k==='car') { block(1.8,0.72,3.2,0xb83f4b,0,0.65,0,g); block(1.48,0.62,1.5,0x9ed2df,0,1.25,-0.25,g); }
-  if(k==='coin') { const c=new THREE.Mesh(new THREE.TorusGeometry(0.34,0.12,8,16),mat(0xffd34d,0.3)); c.position.y=1.15; g.add(c); }
-  g.position.set(x,0,-75); scene.add(g); obstacles.push({mesh:g,x,z:-75,kind:k,passed:false});
+function makeCreeper() {
+  const g = new THREE.Group();
+  box(g, 0.9, 1.15, 0.65, 0x42a95e, 0, 1.1, 0);
+  box(g, 0.72, 0.72, 0.7, 0x55c46b, 0, 2.0, 0);
+  for (const x of [-0.18, 0.18]) box(g, 0.12, 0.14, 0.04, 0x17251e, x, 2.08, 0.36);
+  box(g, 0.12, 0.24, 0.04, 0x17251e, 0, 1.87, 0.37);
+  return g;
 }
-function clearWorld() { for(const o of obstacles) scene.remove(o.mesh); obstacles.length=0; }
-function updateHud() { distanceEl.textContent=Math.floor(score)+' м'; coinsEl.textContent=String(coins); }
+
+function spawn(kind?: ObstacleKind, forcedLane?: number) {
+  const kinds: ObstacleKind[] = ['barrier', 'crate', 'car', 'bus', 'hole', 'creeper', 'energy'];
+  const k = kind ?? kinds[Math.floor(Math.random() * kinds.length)];
+  const laneIndex = forcedLane ?? Math.floor(Math.random() * 3);
+  const g = new THREE.Group();
+  if (k === 'barrier') {
+    box(g, 2.25, 0.78, 0.56, 0xf0ad37, 0, 0.4, 0);
+    box(g, 2.25, 0.15, 0.58, 0xf3eee1, 0, 0.84, 0);
+    for (let x = -0.8; x <= 0.8; x += 0.8) box(g, 0.18, 0.4, 0.62, 0x263344, x, 0.42, 0);
+  } else if (k === 'crate') {
+    box(g, 1.28, 1.28, 1.28, 0x9a633c, 0, 0.64, 0);
+    box(g, 1.32, 0.12, 1.32, 0xd19a5e, 0, 0.64, 0);
+    box(g, 0.14, 1.3, 1.34, 0x71472e, 0, 0.64, 0);
+  } else if (k === 'car') {
+    const car = makeCar(0xb83f4b); g.add(car);
+  } else if (k === 'bus') {
+    box(g, 2.65, 2.45, 5.2, 0xe7a83d, 0, 1.25, 0);
+    box(g, 2.68, 0.72, 4.85, 0x8bc4d8, 0, 1.83, 0.05);
+    box(g, 2.75, 0.18, 5.25, 0x273446, 0, 0.2, 0);
+  } else if (k === 'hole') {
+    const rim = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.12, 2.3), material(0xe4a43d));
+    rim.position.y = 0.02; g.add(rim);
+    const darkPit = new THREE.Mesh(new THREE.BoxGeometry(2.45, 0.08, 1.95), material(0x090d16));
+    darkPit.position.y = 0.035; g.add(darkPit);
+    for (let x = -0.8; x <= 0.8; x += 0.8) box(g, 0.1, 0.22, 2.25, 0xf1c15d, x, 0.1, 0);
+  } else if (k === 'creeper') {
+    g.add(makeCreeper());
+  } else if (k === 'energy') {
+    g.add(makeEnergyBottle());
+  } else if (k === 'mafia') {
+    g.add(makeCar(0x11151e, true));
+  }
+  g.position.set(laneX[laneIndex], 0, -82);
+  scene.add(g);
+  obstacles.push({ mesh: g, lane: laneIndex, z: -82, kind: k, checked: false });
+}
+
+function makeJet() {
+  const g = new THREE.Group();
+  const fuselage = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.48, 4.8), material(0x65788e, 0.55, 0.45));
+  g.add(fuselage);
+  const nose = new THREE.Mesh(new THREE.ConeGeometry(0.39, 1.7, 4), material(0x9eafbf, 0.45, 0.4));
+  nose.rotation.x = -Math.PI / 2; nose.position.z = -3.1; g.add(nose);
+  const wings = new THREE.Mesh(new THREE.BoxGeometry(6.1, 0.16, 1.45), material(0x4c6076, 0.5, 0.35));
+  wings.position.z = 0.15; g.add(wings);
+  const tail = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.14, 0.8), material(0x4c6076));
+  tail.position.set(0, 0.2, 1.75); g.add(tail);
+  for (const x of [-0.24, 0.24]) {
+    const flame = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.8, 8), new THREE.MeshBasicMaterial({ color: 0x69dfff }));
+    flame.rotation.x = Math.PI / 2; flame.position.set(x, 0, 2.7); g.add(flame);
+  }
+  return g;
+}
+function spawnJet() {
+  const jet = makeJet();
+  jet.position.set(-18, 8.5, -17);
+  jet.rotation.y = Math.PI / 2;
+  scene.add(jet);
+  jets.push({ mesh: jet, x: -18, z: -17, direction: 1, checked: false });
+  showEvent('ВНИМАНИЕ! ВОЗДУШНЫЙ ТРАФИК. ПРИГНИСЬ!');
+  beep(330, 0.18);
+}
+
+function clearWorld() {
+  for (const obstacle of obstacles) scene.remove(obstacle.mesh);
+  obstacles.length = 0;
+  for (const jet of jets) scene.remove(jet.mesh);
+  jets.length = 0;
+}
+function updateHud() {
+  distanceEl.textContent = Math.floor(score) + ' м';
+  coinsEl.textContent = String(energy);
+}
 function begin() {
-  clearWorld(); lane=1; score=0; coins=0; speed=19; jump=0; sliding=0; policeCatch=0; spawnTimer=0.5;
-  player.position.set(0,0,3.3); player.scale.set(1,1,1); police.position.set(0,0,6.1);
-  gameOver=false; paused=false; running=true;
-  startScreen.classList.add('hidden'); pauseScreen.classList.add('hidden'); overScreen.classList.add('hidden');
-  mobileControls.classList.add('visible'); clock.getDelta(); lastTime=performance.now(); updateHud();
+  clearWorld();
+  lane = 1; score = 0; energy = 0; speed = 19; jump = 0; sliding = 0;
+  policePressure = 0; spawnTimer = 0.5; jetTimer = 11; mafiaTimer = 0;
+  player.position.set(0, 0, 3.3); player.scale.set(1, 1, 1);
+  police.position.set(0, 0, 6.2);
+  running = true; paused = false;
+  startScreen.classList.add('hidden');
+  pauseScreen.classList.add('hidden');
+  overScreen.classList.add('hidden');
+  mobileControls.classList.add('visible');
+  hint.textContent = 'СОБИРАЙ ЭНЕРГЕТИКИ. НЕ СОБИРАЙ БАМПЕРЫ.';
+  lastTime = performance.now();
+  updateHud();
 }
 function finish() {
-  running=false; gameOver=true; mobileControls.classList.remove('visible');
-  document.querySelector('#final-distance')!.textContent=Math.floor(score)+' м';
-  document.querySelector('#final-coins')!.textContent=String(coins);
+  running = false;
+  mobileControls.classList.remove('visible');
+  $('#final-distance').textContent = Math.floor(score) + ' м';
+  $('#final-coins').textContent = String(energy);
   overScreen.classList.remove('hidden');
+  beep(145, 0.32);
 }
-function move(dir:number) { if(!running||paused)return; lane=Math.max(0,Math.min(2,lane+dir)); }
-function doJump(){if(running&&!paused&&jump<=0&&sliding<=0)jump=0.82;}
-function doSlide(){if(running&&!paused&&jump<=0)sliding=0.72;}
-function action(a:string){if(a==='left')move(-1);if(a==='right')move(1);if(a==='jump')doJump();if(a==='slide')doSlide();}
-addEventListener('keydown',e=>{
-  if(e.code==='ArrowLeft'||e.code==='KeyA')move(-1);
-  if(e.code==='ArrowRight'||e.code==='KeyD')move(1);
-  if(e.code==='Space'||e.code==='ArrowUp')doJump();
-  if(e.code==='ArrowDown'||e.code==='KeyS')doSlide();
-  if(e.code==='Escape'&&running){paused=!paused;pauseScreen.classList.toggle('hidden',!paused);mobileControls.classList.toggle('visible',!paused);}
+function move(direction: number) {
+  if (!running || paused) return;
+  lane = Math.max(0, Math.min(2, lane + direction));
+}
+function doJump() { if (running && !paused && jump <= 0 && sliding <= 0) jump = 0.86; }
+function doSlide() { if (running && !paused && jump <= 0) sliding = 0.78; }
+function action(name: string) {
+  if (name === 'left') move(-1);
+  if (name === 'right') move(1);
+  if (name === 'jump') doJump();
+  if (name === 'slide') doSlide();
+}
+function togglePause() {
+  if (!running) return;
+  paused = !paused;
+  pauseScreen.classList.toggle('hidden', !paused);
+  mobileControls.classList.toggle('visible', !paused);
+  if (!paused) lastTime = performance.now();
+}
+addEventListener('keydown', e => {
+  if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space'].includes(e.code)) e.preventDefault();
+  if (e.code === 'ArrowLeft' || e.code === 'KeyA') move(-1);
+  if (e.code === 'ArrowRight' || e.code === 'KeyD') move(1);
+  if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') doJump();
+  if (e.code === 'ArrowDown' || e.code === 'KeyS') doSlide();
+  if (e.code === 'Escape') togglePause();
 });
-document.querySelectorAll<HTMLButtonElement>('[data-action]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();action(b.dataset.action??'');}));
-let touchX=0,touchY=0;
-renderer.domElement.addEventListener('touchstart',e=>{touchX=e.changedTouches[0].clientX;touchY=e.changedTouches[0].clientY;},{passive:true});
-renderer.domElement.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-touchX,dy=e.changedTouches[0].clientY-touchY;if(Math.max(Math.abs(dx),Math.abs(dy))>28){if(Math.abs(dx)>Math.abs(dy))move(dx>0?1:-1);else if(dy<0)doJump();else doSlide();}},{passive:true});
-document.querySelector('#start')!.addEventListener('click',begin);
-document.querySelector('#restart')!.addEventListener('click',begin);
-document.querySelector('#resume')!.addEventListener('click',()=>{paused=false;pauseScreen.classList.add('hidden');mobileControls.classList.add('visible');lastTime=performance.now();});
-let soundOn=true;
-document.querySelector('#sound')!.addEventListener('click',e=>{soundOn=!soundOn;(e.currentTarget as HTMLElement).textContent=soundOn?'♫':'♪̸';});
+document.querySelectorAll<HTMLButtonElement>('[data-action]').forEach(button => {
+  button.addEventListener('pointerdown', e => { e.preventDefault(); action(button.dataset.action ?? ''); });
+});
+let touchX = 0, touchY = 0;
+renderer.domElement.addEventListener('touchstart', e => {
+  touchX = e.changedTouches[0].clientX; touchY = e.changedTouches[0].clientY;
+}, { passive: true });
+renderer.domElement.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - touchX;
+  const dy = e.changedTouches[0].clientY - touchY;
+  if (Math.max(Math.abs(dx), Math.abs(dy)) > 28) {
+    if (Math.abs(dx) > Math.abs(dy)) move(dx > 0 ? 1 : -1);
+    else if (dy < 0) doJump(); else doSlide();
+  }
+}, { passive: true });
+$('#start').addEventListener('click', begin);
+$('#restart').addEventListener('click', begin);
+$('#resume').addEventListener('click', togglePause);
+$('#sound').addEventListener('click', e => {
+  soundOn = !soundOn;
+  (e.currentTarget as HTMLElement).textContent = soundOn ? '♫' : '♪̸';
+});
 
-function animate(now:number) {
+function animate(now: number) {
   requestAnimationFrame(animate);
-  const dt=Math.min((now-lastTime)/1000,0.04); lastTime=now;
-  const t=now*0.001;
-  if(running&&!paused){
-    score+=dt*speed*0.42; speed=Math.min(34,19+score/180);
-    spawnTimer-=dt;
-    if(spawnTimer<=0){spawn();spawnTimer=Math.max(0.48,1.2-(speed-19)*0.025)+Math.random()*0.32;}
-    for(const mark of laneMarks){mark.position.z+=speed*dt;if(mark.position.z>12)mark.position.z-=152;}
-    for(const b of buildings){b.position.z+=speed*dt*0.72;if(b.position.z>16)b.position.z-=162;}
-    player.position.x=THREE.MathUtils.damp(player.position.x,laneX[lane],12,dt);
-    jump=Math.max(0,jump-dt); sliding=Math.max(0,sliding-dt);
-    player.position.y=jump>0?Math.sin((0.82-jump)/0.82*Math.PI)*2.1:0;
-    player.scale.y=sliding>0?0.48:1;
-    player.rotation.z=THREE.MathUtils.damp(player.rotation.z,(laneX[lane]-player.position.x)*-0.045,9,dt);
-    police.position.x=THREE.MathUtils.damp(police.position.x,player.position.x,3,dt);
-    police.position.z=THREE.MathUtils.damp(police.position.z,5.6+Math.sin(t*2)*0.12,2,dt);
-    for(let i=obstacles.length-1;i>=0;i--){
-      const o=obstacles[i]; o.z+=speed*dt; o.mesh.position.z=o.z;
-      if(o.kind==='coin')o.mesh.rotation.y+=dt*3;
-      if(!o.passed&&o.z>2.8){
-        o.passed=true;
-        const sameLane=Math.abs(o.x-player.position.x)<1.45;
-        if(o.kind==='coin'){if(sameLane){coins++;scene.remove(o.mesh);obstacles.splice(i,1);continue;}}
-        else if(sameLane){
-          const safe=(o.kind==='barrier'&&jump>0.22)||(o.kind==='crate'&&jump>0.22)||(o.kind==='car'&&sliding>0.2);
-          if(!safe){policeCatch+=0.48;police.position.z=4.8;}
+  const dt = Math.min(Math.max((now - lastTime) / 1000, 0), 0.04);
+  lastTime = now;
+  const time = now * 0.001;
+
+  if (running && !paused) {
+    score += dt * speed * 0.42;
+    speed = Math.min(36, 19 + score / 145);
+    spawnTimer -= dt;
+    if (spawnTimer <= 0) {
+      // Keep at least one escape lane: no multi-lane wall spawns.
+      const roll = Math.random();
+      let kind: ObstacleKind;
+      if (score > 95 && roll < 0.16) kind = 'mafia';
+      else if (roll < 0.22) kind = 'energy';
+      else if (roll < 0.37) kind = 'bus';
+      else if (roll < 0.51) kind = 'creeper';
+      else if (roll < 0.66) kind = 'hole';
+      else if (roll < 0.82) kind = 'barrier';
+      else if (roll < 0.92) kind = 'crate';
+      else kind = 'car';
+      spawn(kind);
+      spawnTimer = Math.max(0.62, 1.28 - (speed - 19) * 0.025) + Math.random() * 0.28;
+    }
+
+    if (score > 45) {
+      jetTimer -= dt;
+      if (jetTimer <= 0) { spawnJet(); jetTimer = 25 + Math.random() * 13; }
+    }
+    if (score > 95) {
+      mafiaTimer -= dt;
+      if (mafiaTimer <= 0) {
+        showEvent('МАФИЯ: «ГДЕ НАШИ 64 АЛМАЗА?!»');
+        spawn('mafia', Math.floor(Math.random() * 3));
+        mafiaTimer = 12 + Math.random() * 8;
+      }
+    }
+
+    for (const mark of laneMarks) {
+      mark.position.z += speed * dt;
+      if (mark.position.z > 13) mark.position.z -= 200;
+    }
+    for (const building of skyline.children) {
+      building.position.z += speed * dt * 0.7;
+      if (building.position.z > 18) building.position.z -= 340;
+    }
+
+    player.position.x = THREE.MathUtils.damp(player.position.x, laneX[lane], 13, dt);
+    jump = Math.max(0, jump - dt);
+    sliding = Math.max(0, sliding - dt);
+    player.position.y = jump > 0 ? Math.sin((0.86 - jump) / 0.86 * Math.PI) * 2.05 : 0;
+    player.scale.y = sliding > 0 ? 0.48 : 1;
+    player.rotation.z = THREE.MathUtils.damp(player.rotation.z, (laneX[lane] - player.position.x) * -0.045, 9, dt);
+    const legs = player.userData.legs as THREE.Group[];
+    const arms = player.userData.arms as THREE.Group[];
+    for (let i = 0; i < legs.length; i++) {
+      legs[i].rotation.x = Math.sin(time * 13 + i * Math.PI) * (sliding > 0 ? 0.12 : 0.72);
+      arms[i].rotation.x = Math.sin(time * 13 + i * Math.PI + Math.PI) * 0.62;
+    }
+
+    police.position.x = THREE.MathUtils.damp(police.position.x, player.position.x, 3.2, dt);
+    police.position.z = THREE.MathUtils.damp(police.position.z, 5.65 + Math.sin(time * 2) * 0.12 - policePressure * 0.35, 2.2, dt);
+    police.rotation.z = Math.sin(time * 9) * 0.035;
+
+    for (let i = obstacles.length - 1; i >= 0; i--) {
+      const obstacle = obstacles[i];
+      obstacle.z += speed * dt;
+      obstacle.mesh.position.z = obstacle.z;
+      if (obstacle.kind === 'energy') {
+        obstacle.mesh.rotation.y += dt * 2.6;
+        obstacle.mesh.position.y = 0.15 + Math.sin(time * 4 + obstacle.z) * 0.12;
+      }
+      if (!obstacle.checked && obstacle.z > 1.9) {
+        obstacle.checked = true;
+        const sameLane = obstacle.lane === lane;
+        if (sameLane && Math.abs(obstacle.z - 3.3) < 2.0) {
+          if (obstacle.kind === 'energy') {
+            energy++;
+            showEvent('ЭНЕРГИЯ +1. ПОГНАЛИ!');
+            beep(760, 0.1);
+            scene.remove(obstacle.mesh);
+            obstacles.splice(i, 1);
+            continue;
+          }
+          const jumped = jump > 0.22;
+          const slid = sliding > 0.2;
+          const cleared = obstacle.kind === 'barrier' || obstacle.kind === 'crate' || obstacle.kind === 'creeper'
+            ? jumped
+            : obstacle.kind === 'hole' ? jumped
+            : obstacle.kind === 'bus' ? slid
+            : false;
+          if (!cleared) {
+            policePressure += 0.62;
+            shake = 0.24;
+            police.position.z = 4.7;
+            showEvent(obstacle.kind === 'mafia' ? 'МАФИОЗИ ПОДРЕЗАЛИ ТЕБЯ!' : 'ОЙ. ПОЛИЦЕЙСКИЙ УЖЕ БЛИЖЕ!');
+            beep(190, 0.14);
+          }
         }
       }
-      if(o.z>13){scene.remove(o.mesh);obstacles.splice(i,1);}
+      if (obstacle.z > 14) {
+        scene.remove(obstacle.mesh);
+        obstacles.splice(i, 1);
+      }
     }
-    policeCatch=Math.max(0,policeCatch-dt*0.08);
-    if(policeCatch>1.8)finish();
+
+    for (let i = jets.length - 1; i >= 0; i--) {
+      const jet = jets[i];
+      jet.x += 24 * dt;
+      jet.mesh.position.x = jet.x;
+      jet.mesh.position.z = jet.z + Math.sin(time * 4) * 0.25;
+      jet.mesh.rotation.z = Math.sin(time * 5) * 0.035;
+      if (!jet.checked && jet.x > laneX[lane] - 2 && jet.x < laneX[lane] + 2) {
+        jet.checked = true;
+        if (jump < 0.1 && sliding < 0.1) {
+          policePressure += 0.28;
+          showEvent('ИСТРЕБИТЕЛЬ ПРОЛЕТЕЛ СЛИШКОМ НИЗКО!');
+          shake = 0.16;
+        }
+      }
+      if (jet.x > 20) {
+        scene.remove(jet.mesh);
+        jets.splice(i, 1);
+      }
+    }
+
+    policePressure = Math.max(0, policePressure - dt * 0.11);
+    if (policePressure >= 1.85) finish();
+    if (eventTextTimer > 0) {
+      eventTextTimer -= dt;
+      if (eventTextTimer <= 0) hint.textContent = 'СОБИРАЙ ЭНЕРГЕТИКИ. НЕ СОБИРАЙ БАМПЕРЫ.';
+    }
     updateHud();
   }
-  player.position.y=running&&!paused?player.position.y:Math.sin(t*5)*0.035;
-  camera.position.x=THREE.MathUtils.damp(camera.position.x,player.position.x*0.2,2,dt||0.016);
-  camera.lookAt(player.position.x*0.16,1.3,-5);
-  renderer.render(scene,camera);
+
+  if (!running || paused) player.position.y = Math.sin(time * 3) * 0.025;
+  shake = Math.max(0, shake - dt);
+  const shakeX = shake > 0 ? (Math.random() - 0.5) * shake * 1.5 : 0;
+  camera.position.x = THREE.MathUtils.damp(camera.position.x, player.position.x * 0.18 + shakeX, 2.5, dt || 0.016);
+  camera.lookAt(player.position.x * 0.15, 1.35, -5);
+  renderer.render(scene, camera);
 }
 requestAnimationFrame(animate);
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));});
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.65));
+});
