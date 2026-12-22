@@ -26,6 +26,8 @@ jobs:
           node-version: 20
       - name: Install SparkParty dependencies
         run: npm install
+      - name: Bundle Cloudflare Worker (dry run)
+        run: npx wrangler deploy --dry-run
       - name: Install standalone chase dependencies
         run: npm install --prefix minecraft-chase
       - name: Build SparkParty
