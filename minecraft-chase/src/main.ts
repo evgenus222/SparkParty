@@ -166,7 +166,7 @@ const police = makeOfficer();
 police.position.set(0, 0, 6.2);
 scene.add(police);
 
-type ObstacleKind = 'barrier' | 'crate' | 'car' | 'bus' | 'hole' | 'creeper' | 'energy' | 'mafia';
+type ObstacleKind = 'barrier' | 'crate' | 'car' | 'bus' | 'hole' | 'creeper' | 'energy' | 'mafia' | 'fallen';
 type Obstacle = { mesh: THREE.Group; lane: number; z: number; kind: ObstacleKind; checked: boolean };
 const obstacles: Obstacle[] = [];
 const laneX = [-3.65, 0, 3.65];
@@ -249,6 +249,28 @@ function makeCar(color: number, mafia = false) {
   return g;
 }
 
+function makeDumpTruck() {
+  const g = new THREE.Group();
+  box(g,1.95,0.88,1.65,0xe2a52d,0,0.95,1.02);
+  box(g,1.48,0.62,1.2,0x8bc4d8,0,1.58,1.08);
+  box(g,2.12,1.25,2.75,0xb8792e,0,1.45,-1.05);
+  box(g,2.18,0.16,2.82,0xe2a52d,0,2.12,-1.05);
+  box(g,0.12,1.12,2.7,0xf0bd50,-1.02,1.48,-1.05);
+  box(g,0.12,1.12,2.7,0xf0bd50,1.02,1.48,-1.05);
+  for(let i=0;i<7;i++){const stone=new THREE.Mesh(new THREE.BoxGeometry(0.42,0.28,0.48),material(i%2?0x777d82:0x96928a));stone.position.set(-0.65+(i%3)*0.62,2.18,-1.7+Math.floor(i/3)*0.58);g.add(stone);}
+  for(const x of [-0.88,0.88])for(const z of [-1.72,-0.15,1.52]){
+    const wheel=new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.42,0.2,10),material(0x171b22));wheel.rotation.z=Math.PI/2;wheel.position.set(x,0.43,z);g.add(wheel);
+  }
+  return g;
+}
+function makeFallenBuilding() {
+  const g=new THREE.Group();
+  const slab=new THREE.Mesh(new THREE.BoxGeometry(2.9,0.72,4),material(0x78818b));slab.position.set(0,0.62,0);slab.rotation.z=-0.24;slab.rotation.x=0.12;g.add(slab);
+  const facade=new THREE.Mesh(new THREE.BoxGeometry(2.65,1.35,0.34),material(0x52677a));facade.position.set(0,0.55,1.45);facade.rotation.z=-0.22;g.add(facade);
+  for(let i=0;i<9;i++){const size=0.35+Math.random()*0.48;const debris=new THREE.Mesh(new THREE.BoxGeometry(size,size,size),material([0x8a8f92,0x6d7780,0xb28b61][i%3]));debris.position.set((Math.random()-0.5)*2.5,0.22+Math.random()*0.38,(Math.random()-0.5)*3.2);debris.rotation.set(Math.random()*0.5,Math.random()*0.8,Math.random()*0.8);g.add(debris);}
+  return g;
+}
+
 function makeCreeper() {
   const g = new THREE.Group();
   box(g, 0.9, 1.15, 0.65, 0x42a95e, 0, 1.1, 0);
@@ -274,9 +296,9 @@ function spawn(kind?: ObstacleKind, forcedLane?: number) {
   } else if (k === 'car') {
     const car = makeCar(0xb83f4b); g.add(car);
   } else if (k === 'bus') {
-    box(g, 2.65, 2.45, 5.2, 0xe7a83d, 0, 1.25, 0);
-    box(g, 2.68, 0.72, 4.85, 0x8bc4d8, 0, 1.83, 0.05);
-    box(g, 2.75, 0.18, 5.25, 0x273446, 0, 0.2, 0);
+    g.add(makeDumpTruck());
+  } else if (k === 'fallen') {
+    g.add(makeFallenBuilding());
   } else if (k === 'hole') {
     const rim = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.12, 2.3), material(0xe4a43d));
     rim.position.y = 0.02; g.add(rim);
@@ -435,11 +457,12 @@ function animate(now: number) {
       let kind: ObstacleKind;
       if (score > 95 && roll < 0.16) kind = 'mafia';
       else if (roll < 0.22) kind = 'energy';
-      else if (roll < 0.37) kind = 'bus';
-      else if (roll < 0.51) kind = 'creeper';
-      else if (roll < 0.66) kind = 'hole';
-      else if (roll < 0.82) kind = 'barrier';
-      else if (roll < 0.92) kind = 'crate';
+      else if (roll < 0.35) kind = 'bus';
+      else if (roll < 0.48) kind = 'creeper';
+      else if (roll < 0.61) kind = 'hole';
+      else if (roll < 0.75) kind = 'barrier';
+      else if (roll < 0.86) kind = 'crate';
+      else if (roll < 0.94) kind = 'fallen';
       else kind = 'car';
       spawn(kind);
       spawnTimer = Math.max(0.62, 1.28 - (speed - 19) * 0.025) + Math.random() * 0.28;
@@ -507,13 +530,13 @@ function animate(now: number) {
       const obstacle = obstacles[i];
       obstacle.z += speed * dt;
       obstacle.mesh.position.z = obstacle.z;
-      if (obstacle.kind === 'creeper' && !obstacle.mesh.userData.exploded && obstacle.z > -1.2) {
+      if (obstacle.kind === 'creeper' && !obstacle.mesh.userData.exploded && obstacle.z > 1.55) {
         obstacle.mesh.userData.exploded = true;
         const blast = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 10), new THREE.MeshBasicMaterial({ color: 0x9cff72, transparent: true, opacity: 0.65, wireframe: true }));
-        blast.position.set(obstacle.mesh.position.x, 1.1, obstacle.z); blast.scale.setScalar(4.2); scene.add(blast);
+        blast.position.set(obstacle.mesh.position.x, 1.1, obstacle.z); blast.scale.setScalar(2.0); scene.add(blast);
         window.setTimeout(() => scene.remove(blast), 240);
         showEvent('КРИПЕР ВЗОРВАЛСЯ!'); beep(95, 0.28); shake = 0.38;
-        const inBlast = Math.abs(player.position.x - obstacle.mesh.position.x) < 4.2 && Math.abs(player.position.z - obstacle.z) < 4.8;
+        const inBlast = Math.abs(player.position.x - obstacle.mesh.position.x) < 1.85 && Math.abs(player.position.z - obstacle.z) < 2.25 && player.position.y < 0.72;
         if (inBlast) { finish(); break; }
         scene.remove(obstacle.mesh); obstacles.splice(i, 1); continue;
       }
@@ -523,8 +546,8 @@ function animate(now: number) {
       }
       const dx = Math.abs(player.position.x - obstacle.mesh.position.x);
       const dz = Math.abs(player.position.z - obstacle.z);
-      const hitX = dx < (obstacle.kind === 'bus' ? 1.75 : obstacle.kind === 'hole' ? 1.55 : 1.25);
-      const hitZ = dz < (obstacle.kind === 'bus' ? 2.25 : obstacle.kind === 'car' || obstacle.kind === 'mafia' ? 1.85 : 1.15);
+      const hitX = dx < (obstacle.kind === 'bus' ? 1.85 : obstacle.kind === 'fallen' ? 1.6 : obstacle.kind === 'hole' ? 1.55 : 1.25);
+      const hitZ = dz < (obstacle.kind === 'bus' ? 2.25 : obstacle.kind === 'fallen' ? 2.0 : obstacle.kind === 'car' || obstacle.kind === 'mafia' ? 1.85 : 1.15);
       if (!obstacle.checked && hitX && hitZ) {
         obstacle.checked = true;
         if (obstacle.kind === 'energy') {
@@ -533,7 +556,7 @@ function animate(now: number) {
         }
         const jumped = jump > 0.28 && player.position.y > 0.75;
         const slid = sliding > 0.2;
-        const cleared = (obstacle.kind === 'barrier' || obstacle.kind === 'crate' || obstacle.kind === 'hole') ? jumped : obstacle.kind === 'bus' ? slid : false;
+        const cleared = (obstacle.kind === 'barrier' || obstacle.kind === 'crate' || obstacle.kind === 'hole' || obstacle.kind === 'creeper') ? jumped : obstacle.kind === 'bus' ? slid : false;
         if (!cleared) { shake = 0.38; showEvent('СТОЛКНОВЕНИЕ! ЗАБЕГ ОКОНЧЕН.'); beep(120, 0.3); finish(); break; }
       }
       if (obstacle.z > 14) {
