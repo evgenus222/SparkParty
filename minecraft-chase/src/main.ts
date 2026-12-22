@@ -20,8 +20,7 @@ camera.position.set(0, 6.4, 12.2);
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.65));
 renderer.setSize(innerWidth, innerHeight);
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.enabled = false; // Disable dynamic shadows for smoother performance.
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.18;
@@ -30,7 +29,7 @@ root.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xd9efff, 0x47546c, 2.15));
 const sun = new THREE.DirectionalLight(0xffdfb1, 3.1);
 sun.position.set(-14, 25, 12);
-sun.castShadow = true;
+sun.castShadow = false;
 sun.shadow.mapSize.set(1024, 1024);
 scene.add(sun);
 
@@ -71,7 +70,7 @@ for (let i = 0; i < 34; i++) {
   const building = new THREE.Group();
   const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material(colors[i % colors.length]));
   body.position.y = h / 2;
-  body.castShadow = true;
+  body.castShadow = false;
   building.add(body);
   const windowMat = new THREE.MeshStandardMaterial({ color: 0xffd88a, emissive: 0x8e571e, emissiveIntensity: 0.22 });
   for (let row = 1; row < h / 2.6; row++) {
@@ -90,8 +89,8 @@ const box = (parent: THREE.Object3D, w: number, h: number, d: number, color: num
   x: number, y: number, z: number, roughness = 0.82) => {
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material(color, roughness));
   mesh.position.set(x, y, z);
-  mesh.castShadow = true;
-  mesh.receiveShadow = true;
+  mesh.castShadow = false;
+  mesh.receiveShadow = false;
   parent.add(mesh);
   return mesh;
 };
@@ -142,7 +141,7 @@ function makeOfficer() {
   const belly = new THREE.Mesh(new THREE.SphereGeometry(0.64, 10, 8), material(0x263e63));
   belly.scale.set(1.05, 0.78, 0.62);
   belly.position.set(0, 0.95, 0.25);
-  belly.castShadow = true;
+  belly.castShadow = false;
   g.add(belly);
   return g;
 }
@@ -459,33 +458,20 @@ function animate(now: number) {
         obstacle.mesh.rotation.y += dt * 2.6;
         obstacle.mesh.position.y = 0.15 + Math.sin(time * 4 + obstacle.z) * 0.12;
       }
-      if (!obstacle.checked && obstacle.z > 1.9) {
+      const dx = Math.abs(player.position.x - obstacle.mesh.position.x);
+      const dz = Math.abs(player.position.z - obstacle.z);
+      const hitX = dx < (obstacle.kind === 'bus' ? 1.75 : obstacle.kind === 'hole' ? 1.55 : 1.25);
+      const hitZ = dz < (obstacle.kind === 'bus' ? 2.25 : obstacle.kind === 'car' || obstacle.kind === 'mafia' ? 1.85 : 1.15);
+      if (!obstacle.checked && hitX && hitZ) {
         obstacle.checked = true;
-        const sameLane = obstacle.lane === lane;
-        if (sameLane && Math.abs(obstacle.z - 3.3) < 2.0) {
-          if (obstacle.kind === 'energy') {
-            energy++;
-            showEvent('ЭНЕРГИЯ +1. ПОГНАЛИ!');
-            beep(760, 0.1);
-            scene.remove(obstacle.mesh);
-            obstacles.splice(i, 1);
-            continue;
-          }
-          const jumped = jump > 0.22;
-          const slid = sliding > 0.2;
-          const cleared = obstacle.kind === 'barrier' || obstacle.kind === 'crate' || obstacle.kind === 'creeper'
-            ? jumped
-            : obstacle.kind === 'hole' ? jumped
-            : obstacle.kind === 'bus' ? slid
-            : false;
-          if (!cleared) {
-            policePressure += 0.62;
-            shake = 0.24;
-            police.position.z = 4.7;
-            showEvent(obstacle.kind === 'mafia' ? 'МАФИОЗИ ПОДРЕЗАЛИ ТЕБЯ!' : 'ОЙ. ПОЛИЦЕЙСКИЙ УЖЕ БЛИЖЕ!');
-            beep(190, 0.14);
-          }
+        if (obstacle.kind === 'energy') {
+          energy++; showEvent('ЭНЕРГИЯ +1. ПОГНАЛИ!'); beep(760, 0.1);
+          scene.remove(obstacle.mesh); obstacles.splice(i, 1); continue;
         }
+        const jumped = jump > 0.28 && player.position.y > 0.75;
+        const slid = sliding > 0.2;
+        const cleared = (obstacle.kind === 'barrier' || obstacle.kind === 'crate' || obstacle.kind === 'hole') ? jumped : obstacle.kind === 'bus' ? slid : false;
+        if (!cleared) { shake = 0.38; showEvent('СТОЛКНОВЕНИЕ! ЗАБЕГ ОКОНЧЕН.'); beep(120, 0.3); finish(); break; }
       }
       if (obstacle.z > 14) {
         scene.remove(obstacle.mesh);
