@@ -8,7 +8,7 @@ const paper='#f8f3e9';
 function unoCardLabel(value:string){return value==='draw2'?'+2':value==='draw4'?'+4':value==='skip'?'ПРОПУСК':value==='reverse'?'↻':value==='wild'?'ДЖОКЕР':value.toUpperCase();}
 async function api<T>(path:string,init?:RequestInit):Promise<T>{const r=await fetch(API+path,init);const d=await r.json() as T&{error?:string};if(!r.ok)throw new Error(d.error||'Не удалось связаться с сервером.');return d;}
 function createFillStroke(strokes:Stroke[],point:Point,color:string):Stroke|null{
- const width=100,height=60,canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
+ const width=200,height=120,canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
  const ctx=canvas.getContext('2d');if(!ctx)return null;ctx.fillStyle=paper;ctx.fillRect(0,0,width,height);ctx.scale(width/1000,height/600);
  for(const stroke of strokes){if(stroke.fillPath){try{ctx.fillStyle=stroke.color;ctx.fill(new Path2D(stroke.fillPath));}catch{/* Пропускаем некорректный сохранённый контур. */}continue;}if(!stroke.points?.length)continue;ctx.beginPath();stroke.points.forEach((p,i)=>{if(i===0)ctx.moveTo(p.x*1000,p.y*600);else ctx.lineTo(p.x*1000,p.y*600);});ctx.strokeStyle=stroke.color;ctx.lineWidth=Math.max(1,stroke.size);ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke();}
  const image=ctx.getImageData(0,0,width,height),data=image.data,startX=Math.max(0,Math.min(width-1,Math.floor(point.x*width))),startY=Math.max(0,Math.min(height-1,Math.floor(point.y*height))),start=(startY*width+startX),offset=start*4,target=[data[offset],data[offset+1],data[offset+2]],visited=new Uint8Array(width*height),queue=new Int32Array(width*height);let head=0,tail=0;queue[tail++]=start;visited[start]=1;
