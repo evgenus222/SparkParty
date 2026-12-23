@@ -38,7 +38,27 @@ function Board({strokes,editable=false,color='#6c4ca0',size=8,eraser=false,fillM
  {(Array.isArray(strokes)?strokes:[]).filter(s=>s&&(s.fillPath||Array.isArray(s.points)&&s.points.length>0)).map((s,i)=><path key={i} d={s.fillPath||path(s.points)} fill={s.fillPath?(typeof s.color==='string'?s.color:'#6c4ca0'):'none'} stroke={s.fillPath?'none':typeof s.color==='string'?s.color:'#6c4ca0'} strokeWidth={Number.isFinite(s.size)?Math.max(1,Math.min(40,s.size)):8} strokeLinecap="round" strokeLinejoin="round"/>)}{current.length>1&&<path d={path(current)} fill="none" stroke={eraser?paper:color} strokeWidth={eraser?size*2:size} strokeLinecap="round" strokeLinejoin="round"/>}</svg></div>;
 }
 function DrawingTools({color,setColor,size,setSize,eraser,setEraser,fillMode,setFillMode,undo,clear,canUndo}:{color:string;setColor:(s:string)=>void;size:number;setSize:(n:number)=>void;eraser:boolean;setEraser:(v:boolean)=>void;fillMode:boolean;setFillMode:(v:boolean)=>void;undo:()=>void;clear:()=>void;canUndo:boolean}){
- return <div className="drawing-tools"><div className="tool-row"><span className="tool-label"><Palette size={14}/> ЦВЕТ</span><div className="color-swatches">{colors.map(c=><button key={c} aria-label={'Цвет '+c} className={'color-swatch'+(!eraser&&color===c?' active':'')} style={{background:c}} onClick={()=>{setColor(c);setEraser(false);setFillMode(false)}}/>)}<label className="custom-color" title="Свой цвет"><input aria-label="Выбрать свой цвет" type="color" value={color} onChange={e=>{setColor(e.target.value);setEraser(false);setFillMode(false)}}/></label></div><button className={'tool-button'+(eraser?' active':'')} onClick={()=>{setEraser(!eraser);setFillMode(false)}}><Eraser size={15}/> Ластик</button></div><div className="tool-row"><span className="tool-label">ИНСТРУМЕНТ</span><button className={'tool-button'+(fillMode?' active':'')} aria-pressed={fillMode} onClick={()=>{setFillMode(!fillMode);setEraser(false)}}><PaintBucket size={15}/> Заливка</button><span className="tool-label">ТОЛЩИНА</span>{[4,8,14,22].map(n=><button key={n} className={'size-button'+(size===n?' active':'')} onClick={()=>{setSize(n);setFillMode(false)}}><span style={{width:n,height:n}}/></button)}<span className="tool-spacer"/><button className="tool-button" onClick={undo} disabled={!canUndo}><Undo2 size={15}/> Отменить</button><button className="tool-button" onClick={clear} disabled={!canUndo}>Очистить</button></div></div>;
+ return (
+  <div className="drawing-tools">
+   <div className="tool-row">
+    <span className="tool-label"><Palette size={14}/> ЦВЕТ</span>
+    <div className="color-swatches">
+     {colors.map((c)=>(<button key={c} aria-label={'Цвет '+c} className={'color-swatch'+(!eraser&&color===c?' active':'')} style={{background:c}} onClick={()=>{setColor(c);setEraser(false);setFillMode(false)}}/>))}
+     <label className="custom-color" title="Свой цвет"><input aria-label="Выбрать свой цвет" type="color" value={color} onChange={(e)=>{setColor(e.target.value);setEraser(false);setFillMode(false)}}/></label>
+    </div>
+    <button className={'tool-button'+(eraser?' active':'')} onClick={()=>{setEraser(!eraser);setFillMode(false)}}><Eraser size={15}/> Ластик</button>
+   </div>
+   <div className="tool-row">
+    <span className="tool-label">ИНСТРУМЕНТ</span>
+    <button className={'tool-button'+(fillMode?' active':'')} aria-pressed={fillMode} onClick={()=>{setFillMode(!fillMode);setEraser(false)}}><PaintBucket size={15}/> Заливка</button>
+    <span className="tool-label">ТОЛЩИНА</span>
+    {[4,8,14,22].map((n)=>(<button key={n} className={'size-button'+(size===n?' active':'')} onClick={()=>{setSize(n);setFillMode(false)}}><span style={{width:n,height:n}}/></button>))}
+    <span className="tool-spacer"/>
+    <button className="tool-button" onClick={undo} disabled={!canUndo}><Undo2 size={15}/> Отменить</button>
+    <button className="tool-button" onClick={clear} disabled={!canUndo}>Очистить</button>
+   </div>
+  </div>
+ );
 }
 function Gallery({drawings,ownId,onVote,voted,votedId,winners=[],finished=false,tasks=[]}:{drawings:Drawing[];ownId?:string;onVote?:(id:string)=>void;voted:boolean;votedId?:string;winners?:string[];finished?:boolean;tasks?:ChaosTask[]}){
  return <div className="drawing-gallery">{drawings.filter(d=>finished||d.creatorId!==ownId).map(d=><article className={'drawing-card'+(winners.includes(d.id)?' winner':'')} key={d.id}><div className="gallery-board"><Board strokes={d.strokes}/></div>{finished&&<div className="drawing-author">Автор рисунка: <b>{d.creatorName||'Игрок'}</b></div>}{tasks.find(t=>t.playerId===d.creatorId)&&<div className="drawing-task"><b>Задание:</b> {(()=>{const t=tasks.find(x=>x.playerId===d.creatorId)!;return `${t.place} · ${t.character} · ${t.action}`})()}</div>}{votedId===d.id&&<div className="vote-selected"><Check size={15}/> Ваш голос</div>}{winners.includes(d.id)&&<div className="winner-label"><Trophy size={15}/> ПОБЕДИТЕЛЬ</div>}{!finished&&onVote&&<button className="secondary-button vote-button" disabled={voted} onClick={()=>onVote(d.id)}>{voted?'Голос принят':'Голосовать за этот рисунок'} <Trophy size={15}/></button>}</article>)}</div>;
