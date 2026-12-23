@@ -236,3 +236,6 @@ button.fibbage-option:hover:not(:disabled){transform:translateY(-2px);border-col
 .story-fragment small{color:#bca9d4;font-size:9px;font-weight:800;letter-spacing:.5px}
 .story-fragment small span{color:#8f7ca8}
 @media(max-width:760px){.story-page-body{padding:5px 13px 12px}.story-page-heading{padding:13px}.story-fragment p{font-size:13px}.story-tail{padding:13px}}
+
+/* Expanded palette and fill tool */
+.custom-color{display:inline-grid;place-items:center;width:30px;height:30px;flex:0 0 30px;border:2px solid rgba(255,255,255,.55);border-radius:50%;overflow:hidden;cursor:pointer;background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);box-shadow:0 0 0 1px rgba(20,16,30,.72)}.custom-color input{width:42px;height:42px;padding:0;border:0;background:transparent;cursor:pointer;opacity:.92}.tool-button[aria-pressed=true]{border-color:#d6b7ff;background:rgba(174,130,255,.22);color:#fff}
