@@ -462,3 +462,36 @@ body{background:radial-gradient(ellipse at 50% 26%,rgba(255,98,62,.075),transpar
 @keyframes host-pop{from{opacity:0;transform:translateY(7px) scale(.7)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:620px){.host-stage{padding:15px 13px}.host-stage-main{align-items:flex-start;flex-direction:column;gap:13px}.host-stage-metrics{width:100%}.host-stage-metrics div{flex:1;min-width:0}.host-stage-copy strong{font-size:22px}.host-stage-bottom>span{font-size:7px}.host-stage-meter{max-width:80px}}
 @media(prefers-reduced-motion:reduce){.host-avatar-stack span{animation:none}.host-stage-meter i{transition:none}}
+
+
+/* Typography and compact sound control polish */
+:root, body, button, input, textarea, select {
+  font-family: 'Nunito', sans-serif;
+}
+h1, h2, h3, .room-heading h2, .prompt-card h2, .screen-title,
+.host-stage-copy strong, .sp-title, .sp-section-head h2 {
+  font-family: 'Fredoka', 'Nunito', sans-serif;
+}
+.sfx-toggle {
+  display: inline-flex !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: max-content !important;
+  flex: 0 0 auto !important;
+  align-self: flex-start;
+  white-space: nowrap;
+  line-height: 1.2;
+}
+.app-screen .sfx-toggle {
+  width: auto !important;
+  max-width: max-content !important;
+  min-height: 0;
+  justify-content: center;
+  font: 800 10px 'Nunito', sans-serif;
+}
+@media (max-width: 600px) {
+  .sfx-toggle {
+    width: auto !important;
+    max-width: calc(100vw - 24px) !important;
+  }
+}
