@@ -1,13 +1,12 @@
 @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;500;600;700;800;900&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap');
 
-:root{font-family:'DM Sans',sans-serif;color:#f7f4ff;background:#100d1c;font-synthesis:none;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;font-optical-sizing:auto;font-weight:400}
+ :root{font-family:'Nunito',sans-serif;color:#f7f4ff;background:#100d1c;font-synthesis:none;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;font-optical-sizing:auto;font-weight:400}
 *{box-sizing:border-box}
 body{margin:0;min-width:320px;min-height:100vh;background:radial-gradient(ellipse at 78% 12%,rgba(111,67,190,.19),transparent 34%),radial-gradient(ellipse at 8% 58%,rgba(64,43,119,.13),transparent 38%),#100d1c}
 button,a{-webkit-tap-highlight-color:transparent}
 .page-shell{max-width:1180px;margin:0 auto;padding:0 42px}
 .topbar{height:82px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.08)}
-.brand{display:inline-flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-family:Manrope,sans-serif;font-size:19px;font-weight:800;letter-spacing:-.8px}
+.brand{display:inline-flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-family:Fredoka,'Nunito',sans-serif;font-size:19px;font-weight:800;letter-spacing:-.8px}
 .brand-mark{width:30px;height:30px;display:grid;place-items:center;border-radius:10px;color:#170e28;background:linear-gradient(135deg,#f7c66a,#ed91d2)}
 .brand-light{color:#bd9af5}
 .top-note,.eyebrow,.step-number,.room-live,.float-card{font-size:10px;letter-spacing:1.55px;font-weight:800}
