@@ -79,7 +79,63 @@ export default function App(){
  async function playerAdminAction(action:string){setBusy(true);setError('');try{await api('/api/rooms/'+roomCode+'/'+action,{method:'POST',headers:{'x-player-token':playerToken}});}catch(e){setError(e instanceof Error?e.message:'Не удалось выполнить действие.');}finally{setBusy(false);}}
  function toggleMusic(){if(musicOn){if(musicTimer.current!==null)window.clearInterval(musicTimer.current);musicTimer.current=null;void musicContext.current?.close();musicContext.current=null;musicStep.current=0;setMusicOn(false);return;}const AudioContextClass=window.AudioContext; if(!AudioContextClass){setError('Этот браузер не поддерживает фоновую музыку.');return;}const ctx=new AudioContextClass();musicContext.current=ctx;void ctx.resume();const bpm=112,stepMs=60000/bpm/4,melody=[659,0,784,0,880,784,659,523,587,0,659,0,784,659,587,523,659,0,784,0,988,880,784,659,587,0,659,0,784,659,587,523],bass=[110,0,110,0,146.83,0,146.83,0,98,0,98,0,130.81,0,130.81,0];const note=(frequency:number,duration:number,wave:OscillatorType,volume:number,when=ctx.currentTime)=>{const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type=wave;osc.frequency.setValueAtTime(frequency,when);gain.gain.setValueAtTime(.0001,when);gain.gain.exponentialRampToValueAtTime(volume,when+.012);gain.gain.exponentialRampToValueAtTime(.0001,when+duration);osc.connect(gain);gain.connect(ctx.destination);osc.start(when);osc.stop(when+duration+.02);};const noise=(duration:number,volume:number,frequency:number,when=ctx.currentTime)=>{const length=Math.max(1,Math.floor(ctx.sampleRate*duration)),buffer=ctx.createBuffer(1,length,ctx.sampleRate),data=buffer.getChannelData(0);for(let i=0;i<length;i++)data[i]=Math.random()*2-1;const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();source.buffer=buffer;filter.type='highpass';filter.frequency.value=frequency;gain.gain.setValueAtTime(volume,when);gain.gain.exponentialRampToValueAtTime(.0001,when+duration);source.connect(filter);filter.connect(gain);gain.connect(ctx.destination);source.start(when);source.stop(when+duration);};const play=()=>{const step=musicStep.current%32,now=ctx.currentTime;if(step%4===0){const kick=ctx.createOscillator(),kg=ctx.createGain();kick.type='sine';kick.frequency.setValueAtTime(125,now);kick.frequency.exponentialRampToValueAtTime(42,now+.14);kg.gain.setValueAtTime(.22,now);kg.gain.exponentialRampToValueAtTime(.0001,now+.16);kick.connect(kg);kg.connect(ctx.destination);kick.start(now);kick.stop(now+.17);note(bass[Math.floor(step/2)%16],.19,'sawtooth',.055,now);}if(step%8===4)noise(.16,.095,900,now);if(step%2===0)noise(.045,.025,6500,now);const pitch=melody[step];if(pitch)note(pitch,.115,'square',.027,now);if(step===0||step===16){const chord=step===0?[261.63,329.63,392]:[220,261.63,329.63];for(const hz of chord)note(hz,.8,'triangle',.012,now);}musicStep.current++;};play();musicTimer.current=window.setInterval(play,stepMs);setMusicOn(true);}
  useEffect(()=>()=>{if(musicTimer.current!==null)window.clearInterval(musicTimer.current);void musicContext.current?.close();},[]);
- useEffect(()=>{const onClick=(event:MouseEvent)=>{if(!sfxOn||!(event.target instanceof Element)||!event.target.closest('button'))return;try{const Ctx=window.AudioContext;if(!Ctx)return;const ctx=sfxContext.current||(sfxContext.current=new Ctx());if(ctx.state==='suspended')void ctx.resume();const now=ctx.currentTime,osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='sine';osc.frequency.setValueAtTime(520,now);osc.frequency.exponentialRampToValueAtTime(780,now+.055);gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.035,now+.008);gain.gain.exponentialRampToValueAtTime(.0001,now+.085);osc.connect(gain);gain.connect(ctx.destination);osc.start(now);osc.stop(now+.09);}catch{/* Звуки интерфейса необязательны. */}};document.addEventListener('click',onClick,true);return()=>document.removeEventListener('click',onClick,true);},[sfxOn]);
+ function playSfx(kind:'tap'|'join'|'start'|'reveal'|'submit'|'vote'|'win'|'card'|'draw'|'mode'|'story'|'lawyer'|'paint'|'uno'){
+  if(!sfxOn)return;
+  try{
+   const Ctx=window.AudioContext;if(!Ctx)return;
+   const ctx=sfxContext.current||(sfxContext.current=new Ctx());if(ctx.state==='suspended')void ctx.resume();
+   const now=ctx.currentTime;
+   const tones:Record<typeof kind,{notes:number[];wave:OscillatorType;duration:number;volume:number;gap:number}> = {
+    tap:{notes:[520,780],wave:'sine',duration:.075,volume:.026,gap:.045},
+    join:{notes:[523,659,784],wave:'triangle',duration:.13,volume:.045,gap:.075},
+    start:{notes:[392,523,659,784],wave:'square',duration:.16,volume:.035,gap:.065},
+    reveal:{notes:[784,659,523],wave:'triangle',duration:.18,volume:.04,gap:.085},
+    submit:{notes:[659,784],wave:'sine',duration:.11,volume:.04,gap:.07},
+    vote:{notes:[587,784],wave:'triangle',duration:.09,volume:.035,gap:.07},
+    win:{notes:[523,659,784,1047],wave:'triangle',duration:.24,volume:.05,gap:.11},
+    card:{notes:[740,554],wave:'square',duration:.065,volume:.025,gap:.045},
+    draw:{notes:[330,440,587],wave:'sine',duration:.12,volume:.035,gap:.065},
+    mode:{notes:[440,554,659],wave:'triangle',duration:.14,volume:.032,gap:.08},
+    story:{notes:[392,494,587],wave:'sine',duration:.2,volume:.03,gap:.11},
+    lawyer:{notes:[220,277,370],wave:'sawtooth',duration:.13,volume:.018,gap:.09},
+    paint:{notes:[880,1175,988],wave:'sine',duration:.085,volume:.03,gap:.055},
+    uno:{notes:[659,784,988],wave:'square',duration:.09,volume:.028,gap:.055}
+   };
+   const spec=tones[kind];
+   spec.notes.forEach((hz,index)=>{const at=now+index*spec.gap,osc=ctx.createOscillator(),gain=ctx.createGain();osc.type=spec.wave;osc.frequency.setValueAtTime(hz,at);gain.gain.setValueAtTime(.0001,at);gain.gain.exponentialRampToValueAtTime(spec.volume,at+.012);gain.gain.exponentialRampToValueAtTime(.0001,at+spec.duration);osc.connect(gain);gain.connect(ctx.destination);osc.start(at);osc.stop(at+spec.duration+.015);});
+  }catch{/* Звуки необязательны: не мешаем основному игровому действию. */}
+ }
+ const soundState=useRef({phase:null as Phase|null,mode:null as Mode|null,players:0,round:-1,lawyerStage:null as Room['lawyerStage']|null,chaosStage:null as Room['chaosStage']|null});
+ useEffect(()=>{
+  const prev=soundState.current;
+  if(prev.phase!==null&&prev.phase!==phase){
+   if(phase==='answer')playSfx(mode==='uno'?'uno':mode==='story'?'story':mode==='lawyer'?'lawyer':'start');
+   else if(phase==='voting'||phase==='results')playSfx('reveal');
+   else if(phase==='finished')playSfx('win');
+   else if(phase==='lobby')playSfx('draw');
+  }
+  if(prev.players>0&&players.length>prev.players)playSfx('join');
+  if(prev.mode!==null&&prev.mode!==mode)playSfx('mode');
+  if(prev.round>=0&&round>prev.round)playSfx(mode==='uno'?'card':mode==='civic'||mode==='chaos'?'paint':mode==='story'?'story':'draw');
+  if(prev.lawyerStage!==null&&prev.lawyerStage!==lawyerStage)playSfx('lawyer');
+  if(prev.chaosStage!==null&&prev.chaosStage!==chaosStage)playSfx('paint');
+  soundState.current={phase,mode,players:players.length,round,lawyerStage,chaosStage};
+ },[phase,mode,players.length,round,lawyerStage,chaosStage,sfxOn]);
+ useEffect(()=>{const onClick=(event:MouseEvent)=>{
+  if(!sfxOn||!(event.target instanceof Element))return;
+  const button=event.target.closest('button');if(!button||button.disabled||button.classList.contains('sfx-toggle')||button.classList.contains('music-toggle'))return;
+  const label=((button.getAttribute('aria-label')||'')+' '+(button.innerText||'')).toLowerCase();
+  let kind:Parameters<typeof playSfx>[0]='tap';
+  if(/побед|выиграл|итоги|результат|чемпион/.test(label))kind='win';
+  else if(/голос|проголос|выбрать рисунок/.test(label))kind='vote';
+  else if(/начать|запустить|старт|играть/.test(label))kind='start';
+  else if(/отправить|сдать|готово|ответить|защитить|продолжить историю/.test(label))kind='submit';
+  else if(/уно|uno|\+2|\+4|карту|сбросить карту|взять карту/.test(label))kind='card';
+  else if(/кисть|ластик|заливка|цвет|палитр|рисовать|отменить/.test(label))kind='paint';
+  else if(/истори|фрагмент|слово/.test(label))kind='story';
+  else if(/обвин|адвокат|защит|суд/.test(label))kind='lawyer';
+  playSfx(kind);
+ };document.addEventListener('click',onClick,true);return()=>document.removeEventListener('click',onClick,true);},[sfxOn]);
  useEffect(()=>()=>{void sfxContext.current?.close();},[]);
  async function unoAction(action:string,extra:Record<string,string>={}){setBusy(true);setError('');try{await api('/api/rooms/'+roomCode+'/'+action,{method:'POST',headers:{'content-type':'application/json','x-player-token':playerToken},body:JSON.stringify({playerId,...extra})});}catch(e){setError(e instanceof Error?e.message:'Не удалось выполнить ход.');}finally{setBusy(false);}}function playUnoCard(cardId:string){const card=unoState?.hand.find(x=>x.id===cardId);if(!card)return;if(card.color==='wild'){setWildChoiceCardId(cardId);return;}void unoAction('uno-play',{cardId});setSelectedUnoCardId('');}function confirmWildColor(){if(!wildChoiceCardId)return;void unoAction('uno-play',{cardId:wildChoiceCardId,color:unoColor});setSelectedUnoCardId('');setWildChoiceCardId('');}async function submitStory(){if(!answer.trim())return;setBusy(true);setError('');try{await api('/api/rooms/'+roomCode+'/story-submit',{method:'POST',headers:{'content-type':'application/json','x-player-token':playerToken},body:JSON.stringify({playerId,text:answer.trim()})});setStorySubmitted(true);setAnswer('');}catch(e){setError(e instanceof Error?e.message:'Не удалось продолжить историю.');}finally{setBusy(false);}}async function submitAnswer(){if(!answer.trim())return;setBusy(true);try{await api('/api/rooms/'+roomCode+'/answer',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({playerId,text:answer.trim()})});setSubmitted(true);setAnswer('');}catch(e){setError(e instanceof Error?e.message:'Не удалось отправить ответ.');}finally{setBusy(false);}}
  async function submitLawyer(kind:'sabotage'|'defense'){if(!lawyerText.trim())return;setBusy(true);setError('');try{await api('/api/rooms/'+roomCode+'/lawyer-submit',{method:'POST',headers:{'content-type':'application/json','x-player-token':playerToken},body:JSON.stringify({playerId,kind,text:lawyerText.trim()})});setLawyerText('');}catch(e){setError(e instanceof Error?e.message:'Не удалось отправить показания.');}finally{setBusy(false);}}async function lawyerBonus(){setBusy(true);setError('');try{await api('/api/rooms/'+roomCode+'/lawyer-bonus',{method:'POST',headers:{'content-type':'application/json','x-player-token':playerToken},body:JSON.stringify({playerId})});}catch(e){setError(e instanceof Error?e.message:'Бонус не засчитан.');}finally{setBusy(false);}}async function submitChaosPrompt(){if(!chaosText.trim())return;setBusy(true);setError('');try{await api('/api/rooms/'+roomCode+'/submit-prompt',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({playerId,text:chaosText.trim()})});setChaosText('');setSubmitted(true);}catch(e){setError(e instanceof Error?e.message:'Не удалось отправить вариант.');}finally{setBusy(false);}}
