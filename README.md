@@ -1,22 +1,23 @@
-# Spark Party ✨
+# Spark Party ✦
 
-Браузерная party-game платформа: общий экран ведущего и телефоны игроков.
+**Площадка для дружеского хаоса.** Браузерная party-game платформа: ведущий открывает общий экран, а участники подключаются со своих телефонов по коду комнаты.
 
-## Уже сделано
+## Игры
 
-- React + TypeScript + Vite, адаптивный интерфейс.
-- Создание локальной комнаты с шестизначным кодом.
-- Экран лобби и список игроков (пока локальный прототип).
-- Первая мини-игра «Дополните фразу»: задания, ввод ответов и переход между раундами.
-- Отдельный экран подключения игрока.
+- **Бредовуха** — придумай убедительную ложь и найди настоящий ответ.
+- **Белая горячка** — продолжай цепочку историй, видя только последние три слова предыдущей части.
+- **Адвокат дьявола** — абсурдные обвинения, анонимные фразы и защитные речи.
+- **Красочный переполох** — случайные сочетания места, персонажа и действия, затем рисование и голосование.
+- **Гражданский холст** — совместное рисование с передачей холстов между участниками.
+- **UNO** — карточная игра для компании.
 
-## Важно: текущий статус
+## Технологии
 
-Это пока интерактивный frontend-прототип. Комната, игроки и ответы хранятся в состоянии одного браузера и не синхронизируются с другими устройствами. Не используйте его пока как настоящую сетевую игру.
-
-## Следующий этап
-
-Подключить realtime backend (Cloudflare Workers + Durable Objects), чтобы ведущий и телефоны обменивались событиями: создание/закрытие комнаты, вход/выход игрока, старт раунда, ответы, голосование и результаты.
+- Frontend: React 18, TypeScript, Vite.
+- Backend: Cloudflare Workers.
+- Состояние комнат: Cloudflare Durable Objects.
+- Публикация frontend: GitHub Pages (`/SparkParty/`).
+- Публичный Worker API: `https://spark-party-realtime.evgenusmap.workers.dev`.
 
 ## Разработка
 
@@ -24,18 +25,21 @@
 npm install
 npm run dev
 npm run build
+npm run dev:worker
 ```
 
+## Публикация
 
-## Realtime backend (Cloudflare Durable Objects)
+GitHub Actions собирает frontend, выполняет Wrangler dry-run для Worker и публикует сайт в GitHub Pages при push в `main`.
 
-The room API is in `worker/index.ts`. Each room is stored in its own Durable Object. The API supports room creation, joining, room-state reads, starting a round, submitting answers and advancing rounds.
+Worker разворачивается отдельно:
 
-### Deploy the Worker
+```bash
+npm run deploy:worker
+```
 
-1. Install dependencies: `npm install`.
-2. Log in to Cloudflare from a terminal: `npx wrangler login`.
-3. Deploy: `npm run deploy:worker`.
-4. Wrangler prints the Worker URL (for example, `https://spark-party-realtime.<your-subdomain>.workers.dev`).
+Перед публикацией Worker требуется авторизация Cloudflare через Wrangler. Не добавляйте токены и секреты в репозиторий.
 
-The frontend still needs to be configured with this deployed Worker URL before public phone connections can work. Do not share the host token; it is returned only to the browser that created the room.
+## Проверка
+
+Успешная frontend-сборка и Wrangler dry-run подтверждают корректность сборки, но не заменяют проверку комнаты с ведущим и игроками на разных устройствах. Реальный мультиустройственный сценарий и доступность из разных сетей необходимо проверять отдельно.
