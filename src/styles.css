@@ -378,3 +378,51 @@ body{background:radial-gradient(ellipse at 50% 26%,rgba(255,98,62,.075),transpar
   .players-box{padding:14px}
   .prompt-card{padding:17px}
 }
+
+
+/* Player phone experience */
+.app-screen{min-height:100vh;max-width:720px}
+.app-screen .topbar{height:76px;border-bottom:1px solid rgba(255,255,255,.12)}
+.app-screen .brand{font-family:Fredoka,sans-serif;font-size:21px;letter-spacing:-.5px}
+.app-screen .brand-mark{width:36px;height:36px;border:2px solid #17151e;border-radius:11px;background:#ff623e;color:#17151e;box-shadow:2px 3px 0 #fff}
+.app-screen .brand-light{color:#ffe15a}
+.app-screen .top-note{color:#55dceb;font-size:10px;font-weight:1000;letter-spacing:1.5px}
+.app-screen .game-card{position:relative;overflow:hidden;margin:35px auto 70px;padding:28px;border:2px solid rgba(255,255,255,.14);border-radius:21px;background:linear-gradient(145deg,#292532,#211e2a);box-shadow:6px 7px 0 rgba(0,0,0,.28)}
+.app-screen .game-card:before{content:"";position:absolute;right:-65px;top:-75px;width:160px;height:160px;border:2px dashed rgba(255,225,90,.2);border-radius:50%;pointer-events:none}
+.app-screen .eyebrow{color:#ffe15a;font-family:Nunito,sans-serif;font-weight:1000;font-size:10px;letter-spacing:1.8px}
+.app-screen .eyebrow-line{width:17px;height:3px;border-radius:4px;background:#ff623e}
+.screen-title{font:700 clamp(34px,8vw,54px)/1.03 Fredoka,sans-serif;letter-spacing:-1px;color:#fff}
+.screen-title span{color:#ffe15a}
+.app-screen .prompt-card{margin:23px 0 19px;padding:21px;border:2px solid rgba(255,255,255,.13);border-radius:15px;background:#1d1a25;box-shadow:3px 4px 0 rgba(0,0,0,.18)}
+.app-screen .prompt-card .step-number{display:inline-block;padding:6px 9px;border:2px solid #17151e;border-radius:6px;background:#ffe15a;color:#211d29;font-size:9px;letter-spacing:1.3px;box-shadow:2px 2px 0 #fff}
+.app-screen .prompt-card h2{font:700 clamp(22px,5vw,30px)/1.16 Fredoka,sans-serif;letter-spacing:0;color:#fff}
+.app-screen .prompt-card p{color:rgba(255,255,255,.62);font-size:13px;line-height:1.65}
+.app-screen .primary-button{width:100%;min-height:49px;justify-content:center;border:3px solid #17151e;border-radius:12px;background:#ff623e;color:#211d29;font:1000 13px Nunito,sans-serif;box-shadow:4px 5px 0 #fff}
+.app-screen .primary-button:hover{transform:translateY(-2px);filter:brightness(1.06)}
+.app-screen .secondary-button{width:100%;min-height:46px;justify-content:center;border:2px solid rgba(255,255,255,.2);border-radius:11px;background:#34303e;color:#fff;font:900 12px Nunito,sans-serif}
+.app-screen .answer-input,.app-screen textarea,.app-screen input:not([type=checkbox]):not([type=radio]){width:100%;max-width:100%;border:2px solid rgba(255,255,255,.16);border-radius:13px;background:#17151e;color:#fff;font:700 14px Nunito,sans-serif;padding:15px;outline:none}
+.app-screen .answer-input:focus,.app-screen textarea:focus,.app-screen input:focus{border-color:#ffe15a;box-shadow:0 0 0 3px rgba(255,225,90,.1)}
+.app-screen .answer-input::placeholder,.app-screen textarea::placeholder,.app-screen input::placeholder{color:rgba(255,255,255,.32)}
+.app-screen .drawing-help,.app-screen .story-waiting{border:1px dashed rgba(85,220,235,.35);border-radius:12px;background:rgba(85,220,235,.07);color:#a5eaf0;padding:14px;font-size:12px;line-height:1.55}
+.app-screen .story-waiting b{display:block;color:#55dceb;font:700 19px Fredoka,sans-serif;margin-bottom:5px}
+.app-screen .phone-admin{margin:18px 0 22px;padding:16px;border:2px dashed rgba(255,225,90,.35);border-radius:14px;background:rgba(255,225,90,.045)}
+.app-screen .phone-admin .players-title{color:#ffe15a}
+.app-screen .phone-admin .room-mode-switch{margin:13px 0;padding:13px;border-color:rgba(181,107,255,.35)}
+.app-screen .phone-admin .room-mode-switch p{font-size:11px}
+.app-screen .lawyer-phrase,.app-screen .story-tail{border:2px dashed rgba(181,107,255,.5);border-radius:12px;background:rgba(181,107,255,.08);color:#e5d1ff;padding:14px}
+.app-screen .story-tail span{display:block;margin-bottom:8px;color:#c69bff;font-size:9px;font-weight:1000;letter-spacing:1px}
+.app-screen .story-tail b{font:700 21px Fredoka,sans-serif;color:#fff}
+.app-screen .lawyer-live-speech{border:2px solid rgba(255,255,255,.13);border-radius:15px;background:#1d1a25;padding:18px}
+.app-screen .lawyer-speech-head span{color:#ffe15a}
+.app-screen .lawyer-vote-option{border:2px solid rgba(255,255,255,.15);border-radius:14px;background:#24212d;color:#fff}
+.app-screen .lawyer-vote-option:hover:not(:disabled){border-color:#ffe15a;background:#2c2736}
+.app-screen .lawyer-vote-option p{color:rgba(255,255,255,.8)}
+.app-screen .music-toggle{border:1px solid rgba(255,255,255,.16);border-radius:99px;background:#24212d;color:#fff}
+@media(max-width:600px){
+  .app-screen{padding:0 16px}
+  .app-screen .topbar{height:68px}
+  .app-screen .game-card{margin:23px auto 55px;padding:19px 15px;border-radius:17px;box-shadow:4px 5px 0 rgba(0,0,0,.28)}
+  .screen-title{font-size:clamp(34px,10vw,48px)}
+  .app-screen .prompt-card{padding:17px}
+  .app-screen .phone-admin{padding:12px}
+}
