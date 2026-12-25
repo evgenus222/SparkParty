@@ -426,3 +426,9 @@ body{background:radial-gradient(ellipse at 50% 26%,rgba(255,98,62,.075),transpar
   .app-screen .prompt-card{padding:17px}
   .app-screen .phone-admin{padding:12px}
 }
+
+
+.sfx-toggle{position:fixed;left:14px;bottom:54px;z-index:21;display:inline-flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid rgba(255,225,90,.24);border-radius:999px;background:rgba(28,24,35,.94);backdrop-filter:blur(10px);color:#ffe9a0;font:800 10px Nunito,sans-serif;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.2)}
+.sfx-toggle:hover{border-color:#ffe15a;background:#302a38}
+.sfx-toggle[aria-pressed="false"]{color:rgba(255,255,255,.55);border-color:rgba(255,255,255,.14)}
+@media(max-width:600px){.sfx-toggle{left:8px;bottom:46px;padding:7px 9px;font-size:9px}}
