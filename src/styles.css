@@ -494,3 +494,6 @@ h1, h2, h3, .room-heading h2, .prompt-card h2, .screen-title,
     max-width: calc(100vw - 24px) !important;
   }
 }
+
+
+.fibbage-round-setting{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:14px 0;padding:12px 14px;border:2px solid var(--ink,#171717);border-radius:14px;background:#fff8e8;font-weight:800}.fibbage-round-setting select{min-width:76px;padding:9px 12px;border:2px solid var(--ink,#171717);border-radius:10px;background:#fff;font:inherit;font-weight:800;color:inherit}
