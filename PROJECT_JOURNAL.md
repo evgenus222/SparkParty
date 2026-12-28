@@ -158,3 +158,28 @@ https://dash.cloudflare.com/?to=/cb176e68722261f01fcb6a9ead9788d9/workers/servic
 - Коммиты: журнал `2b95ed52e4445ab5410b1856c15be1939d925624`, README `e8b6ee67978f22ae29335167dc0540bdb69772a8`, инструкции `6550725616db8a73e7f79418b661deb58b2e5f2a`.
 - Проверка: все три файла повторно прочитаны из GitHub после записи. Сборка приложения не запускалась; код игры и Worker не менялся.
 - PR #1 остаётся открытым. Причина ошибки Cloudflare пока не подтверждена, потому что журнал сборки недоступен без авторизованного доступа к панели Cloudflare. Не сливать PR до выяснения ошибки и повторной проверки.
+
+
+## 10. Исправление Cloudflare Worker Preview для PR #1 (28.12.2026)
+
+По логу Cloudflare для коммита `63ae732df4e5f8e4778fc2291dc62a987539fc42` установлена точная причина:
+- `npm run build` успешно завершил `tsc -b && vite build`.
+- Ошибка возникла на следующем шаге `npx wrangler preview`.
+- Wrangler сообщил, что конфигурации не хватает блока `previews`.
+- Preview не был развёрнут. Это не ошибка TypeScript/Vite и не следствие CSS-правок.
+
+В PR #1 обновлён `wrangler.toml`:
+- Добавлен `[[previews.durable_objects.bindings]]` с `name = "ROOMS"` и `class_name = "RoomDurableObject"`.
+- Это необходимо, потому что Worker обращается к Durable Object через `env.ROOMS`. Preview должен иметь binding с тем же именем; Cloudflare создаёт отдельное хранилище Durable Object для Preview.
+- Production binding и миграция оставлены без изменений. Код игр, Worker и production URL не менялись.
+
+Коммит исправления конфигурации: `91903f81f9d5ec9f0a6fa538627cd9599cb586c7`.
+
+Проверки:
+- Исходный лог подтверждает успешную frontend-сборку и конкретную ошибку отсутствующего Preview config.
+- Исправленный `wrangler.toml` повторно прочитан из GitHub.
+- После внесения исправления `npm run build` и `npx wrangler preview` ещё не запускались; нужно дождаться нового Cloudflare build.
+- Визуальная проверка экрана ведущего на мобильном и настольном экранах ещё не выполнена.
+- PR не сливать до зелёного Cloudflare Preview и проверки интерфейса.
+
+Документация: https://developers.cloudflare.com/workers/previews/configuration/
