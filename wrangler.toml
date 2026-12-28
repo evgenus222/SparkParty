@@ -9,3 +9,10 @@ class_name = "RoomDurableObject"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["RoomDurableObject"]
+
+# Worker Previews are isolated from production. The Worker reads env.ROOMS,
+# so declare the same Durable Object class binding for each preview.
+# Cloudflare provisions a separate preview namespace and storage automatically.
+[[previews.durable_objects.bindings]]
+name = "ROOMS"
+class_name = "RoomDurableObject"
