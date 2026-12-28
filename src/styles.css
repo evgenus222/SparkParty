@@ -793,3 +793,18 @@ body:has(.host-showcase){background:radial-gradient(ellipse at 82% 18%,rgba(181,
     grid-template-rows:auto auto auto auto auto auto auto auto auto auto;
   }
 }
+
+
+/* Host lobby polish: tighten tile typography and align compact settings with launch. */
+.host-showcase.phase-lobby>.room-code{align-items:center;line-height:.9}
+.host-showcase.phase-lobby>.room-code span{width:clamp(54px,4.1vw,74px);height:clamp(58px,7.2vh,70px);font-size:clamp(38px,4.1vw,58px);line-height:.9}
+.host-showcase.phase-lobby>.room-mode-switch{padding:clamp(16px,1.8vw,26px);border-width:2px;box-shadow:4px 5px 0 #ffe15a}
+.host-showcase.phase-lobby>.fibbage-round-setting{align-self:end;min-height:62px;padding:10px 15px;border-radius:13px;box-shadow:3px 4px 0 rgba(0,0,0,.24)}
+.host-showcase.phase-lobby>.primary-button.full-button:not(.restart-button){box-shadow:4px 5px 0 #ffe15a}
+@media(max-width:700px){
+  .host-showcase.phase-lobby>.room-code span{width:clamp(38px,9vw,54px);height:clamp(46px,7.4vh,62px);font-size:clamp(30px,7vw,44px)}
+  .host-showcase.phase-lobby>.room-mode-switch{box-shadow:3px 4px 0 #ffe15a}
+}
+@media(max-width:560px){
+  .host-showcase.phase-lobby>.fibbage-round-setting{align-self:stretch}
+}
