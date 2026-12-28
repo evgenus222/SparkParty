@@ -783,3 +783,13 @@ body:has(.host-showcase){background:radial-gradient(ellipse at 82% 18%,rgba(181,
   .host-showcase.phase-lobby>.players-box{min-height:100px;grid-template-columns:repeat(2,minmax(0,1fr))}
   .host-showcase.phase-lobby>.room-code span{width:clamp(38px,10vw,54px);height:clamp(46px,8vh,62px);font-size:clamp(30px,8vw,46px)}
 }
+
+@media(min-width:1400px){
+  .host-showcase.phase-lobby>.players-box{grid-template-columns:repeat(4,minmax(0,1fr));column-gap:9px}
+  .host-showcase.phase-lobby>.players-box>.player-row{font-size:clamp(10px,.72vw,13px)}
+}
+@media(max-width:560px){
+  .host-showcase.phase-lobby{
+    grid-template-rows:auto auto auto auto auto auto auto auto auto auto;
+  }
+}
