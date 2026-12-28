@@ -546,3 +546,92 @@ body:has(.host-showcase){background:radial-gradient(ellipse at 82% 18%,rgba(181,
 /* The homepage how-to section is a sibling of the room and must not consume the host viewport. */
 .page-shell:has(.host-showcase)>.how-section,
 .page-shell:has(.host-showcase)>footer{display:none!important}
+
+
+/* Big-screen host lobby: make the join code readable across the room. */
+.host-showcase .room-instruction{
+  margin:4px 0 1px;
+  color:#eee7fa;
+  font-size:clamp(14px,1.2vw,18px);
+  font-weight:900;
+  line-height:1.25;
+  text-align:center;
+}
+.host-showcase .room-code{
+  align-self:center;
+  width:max-content;
+  max-width:100%;
+  gap:clamp(7px,1vw,16px);
+  margin:1px auto 4px;
+  padding:8px 12px 12px;
+  border:0;
+  border-radius:16px;
+  background:transparent;
+  box-shadow:none;
+  color:#17151e;
+  font-size:clamp(40px,5.5vw,78px);
+  letter-spacing:0;
+}
+.host-showcase .room-code:hover{
+  transform:translateY(-2px) scale(1.015);
+  border-color:transparent;
+}
+.host-showcase .room-code span{
+  width:clamp(48px,4.7vw,80px);
+  height:clamp(58px,10.5vh,92px);
+  border:3px solid #17151e;
+  border-radius:14px;
+  background:#ffe15a;
+  color:#17151e;
+  box-shadow:4px 5px 0 #fff;
+  font:700 clamp(39px,5.4vw,76px)/1 Fredoka,sans-serif;
+}
+.host-showcase .room-footer{
+  justify-content:center;
+  gap:14px;
+  margin:0 0 2px;
+  color:#ffe15a;
+  font-size:clamp(10px,.85vw,12px);
+  font-weight:900;
+}
+.host-showcase .room-footer .room-link{color:#a99dbb}
+.host-showcase .fibbage-round-setting{
+  min-height:47px;
+  margin:0;
+  padding:8px 14px;
+  border:2px solid rgba(255,225,90,.48);
+  border-radius:13px;
+  background:linear-gradient(110deg,#2c2736,#24212d);
+  color:#fff;
+  box-shadow:3px 4px 0 rgba(0,0,0,.2);
+  font-size:clamp(13px,1vw,16px);
+  font-weight:900;
+}
+.host-showcase .fibbage-round-setting select{
+  min-width:82px;
+  padding:9px 13px;
+  border:2px solid #ffe15a;
+  border-radius:10px;
+  background:#17151e;
+  color:#ffe15a;
+  font:900 15px Nunito,sans-serif;
+}
+.host-showcase .fibbage-round-setting select option{background:#24212d;color:#fff}
+@media(max-width:700px){
+  .host-showcase .room-instruction{font-size:12px}
+  .host-showcase .room-code{gap:6px;padding:7px 8px 10px}
+  .host-showcase .room-code span{
+    width:clamp(39px,10vw,54px);
+    height:clamp(48px,9vh,64px);
+    border-radius:10px;
+    box-shadow:3px 4px 0 #fff;
+    font-size:clamp(32px,8vw,48px);
+  }
+  .host-showcase .room-footer{font-size:9px}
+}
+@media(max-height:700px){
+  .host-showcase .room-code{margin:0 auto;padding:4px 10px 8px}
+  .host-showcase .room-code span{height:clamp(52px,9vh,72px)}
+  .host-showcase .room-instruction{margin:1px 0}
+  .host-showcase .room-footer{margin:0}
+}
