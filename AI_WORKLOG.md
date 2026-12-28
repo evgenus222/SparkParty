@@ -865,4 +865,5 @@ SparkParty — браузерную платформу для вечеринок
 - Изменение находится в PR #1 (`codex/compact-host-screen`), commit `63ae732df4e5f8e4778fc2291dc62a987539fc42`.
 - Проверка: Cloudflare Workers Builds check для PR завершился с failure и preview не развернулся. GitHub Actions run для PR отсутствует (workflow deploy.yml запускается только при push в main). Диагностика Cloudflare build log через текущий GitHub connector недоступна.
 - Production не изменялся; визуальная проверка экрана и успешная сборка не подтверждены.
+- Дополнение: по скриншоту обнаружено, что общий блок how-section расположен рядом с комнатой и продолжает занимать место в viewport. В `src/styles.css` добавлено скрытие how-section и footer на экране ведущего. Правка отправлена отдельным коммитом `8da6ebe8325e6ce74e2a189833a6a5a58b37d697`; визуально ещё не проверена.
 - Следующий шаг: получить подробный Cloudflare build log, выяснить источник failure, затем повторно проверить preview и компоновку на типовом размере большого экрана и телефоне.
