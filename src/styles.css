@@ -635,3 +635,151 @@ body:has(.host-showcase){background:radial-gradient(ellipse at 82% 18%,rgba(181,
   .host-showcase .room-instruction{margin:1px 0}
   .host-showcase .room-footer{margin:0}
 }
+
+
+/* Host lobby wireframe: room code and status left, game choice right, players/settings below. */
+.host-showcase.phase-lobby{
+  display:grid;
+  grid-template-columns:minmax(0,1.12fr) minmax(320px,.88fr);
+  grid-template-rows:auto auto auto auto auto minmax(0,1fr) auto auto;
+  grid-template-areas:
+    "host-title host-title"
+    "room-instruction game-select"
+    "room-code game-select"
+    "room-footer game-select"
+    "host-status game-select"
+    "players game-settings"
+    "players launch"
+    "players guidance";
+  align-content:stretch;
+  align-items:stretch;
+  gap:7px 16px;
+  padding:15px 18px;
+}
+.host-showcase.phase-lobby>.room-heading{grid-area:host-title;margin:0}
+.host-showcase.phase-lobby>.room-instruction{grid-area:room-instruction;margin:0;text-align:center}
+.host-showcase.phase-lobby>.room-code{
+  grid-area:room-code;
+  align-self:center;
+  justify-self:center;
+  margin:0;
+  padding:3px 8px 7px;
+  gap:clamp(6px,.8vw,13px);
+}
+.host-showcase.phase-lobby>.room-code span{
+  width:clamp(48px,4.7vw,80px);
+  height:clamp(52px,8vh,78px);
+  font-size:clamp(37px,5vw,68px);
+}
+.host-showcase.phase-lobby>.room-footer{grid-area:room-footer;margin:0}
+.host-showcase.phase-lobby>.host-stage{
+  grid-area:host-status;
+  min-height:0;
+  margin:0;
+  padding:8px 12px;
+}
+.host-showcase.phase-lobby .host-stage-main{padding:6px 0}
+.host-showcase.phase-lobby .host-stage-copy strong{font-size:clamp(17px,1.8vw,22px)}
+.host-showcase.phase-lobby .host-stage-copy span{font-size:9px;line-height:1.35}
+.host-showcase.phase-lobby .host-stage-metrics{gap:6px}
+.host-showcase.phase-lobby .host-stage-metrics div{min-width:52px;padding:6px 8px}
+.host-showcase.phase-lobby .host-stage-metrics b{font-size:18px}
+.host-showcase.phase-lobby .host-stage-bottom{padding-top:6px}
+.host-showcase.phase-lobby .host-stage-bottom>span{font-size:7px}
+.host-showcase.phase-lobby .host-avatar-stack span{width:23px;height:23px}
+.host-showcase.phase-lobby>.room-mode-switch{
+  grid-area:game-select;
+  min-width:0;
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  justify-content:space-between;
+  gap:18px;
+  margin:0;
+  padding:clamp(18px,2.4vw,34px);
+  border:3px solid #17151e;
+  border-radius:20px;
+  background:linear-gradient(145deg,#322b3c,#24212d);
+  box-shadow:5px 6px 0 #fff;
+}
+.host-showcase.phase-lobby>.room-mode-switch>div:first-child{display:grid;gap:8px}
+.host-showcase.phase-lobby>.room-mode-switch label{color:#ffe15a;font-size:clamp(14px,1.4vw,20px);letter-spacing:1.5px}
+.host-showcase.phase-lobby>.room-mode-switch p{max-width:42ch;margin:0;color:rgba(255,255,255,.62);font-size:clamp(11px,.95vw,14px);line-height:1.5}
+.host-showcase.phase-lobby .room-mode-controls{display:grid;grid-template-columns:1fr;gap:10px}
+.host-showcase.phase-lobby .room-mode-select{width:100%;min-height:50px;padding:11px 14px;font-size:clamp(14px,1.15vw,17px)}
+.host-showcase.phase-lobby .room-mode-controls .secondary-button{min-height:46px;font-size:13px}
+.host-showcase.phase-lobby>.players-box{
+  grid-area:players;
+  min-height:0;
+  align-content:start;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:0 12px;
+  overflow:auto;
+  margin:0;
+  padding:10px 12px;
+  border:2px solid rgba(255,255,255,.13);
+  border-radius:16px;
+  background:#211e2a;
+}
+.host-showcase.phase-lobby>.players-box>.players-title{grid-column:1/-1;margin-bottom:3px;font-size:16px}
+.host-showcase.phase-lobby>.players-box>.player-row{min-width:0;padding:3px 0;gap:7px;font-size:11px}
+.host-showcase.phase-lobby>.players-box .player-avatar{width:24px;height:24px;flex:0 0 24px}
+.host-showcase.phase-lobby>.players-box .player-wait{display:none}
+.host-showcase.phase-lobby>.prompt-card,
+.host-showcase.phase-lobby>.fibbage-round-setting{grid-area:game-settings;align-self:stretch;min-height:0;margin:0}
+.host-showcase.phase-lobby>.prompt-card{display:flex;flex-direction:column;justify-content:center;padding:clamp(16px,2vw,28px);border:2px solid rgba(255,255,255,.13);background:linear-gradient(145deg,#292532,#211e2a)}
+.host-showcase.phase-lobby>.prompt-card h2{font-size:clamp(20px,2.4vw,34px)}
+.host-showcase.phase-lobby>.fibbage-round-setting{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 15px;border:2px solid rgba(255,225,90,.5);border-radius:15px;background:#24212d;color:#fff;font-size:clamp(14px,1.2vw,18px);box-shadow:4px 5px 0 rgba(0,0,0,.24)}
+.host-showcase.phase-lobby>.fibbage-round-setting select{min-width:90px;min-height:46px;border:2px solid #ffe15a;border-radius:11px;background:#17151e;color:#ffe15a;font-size:16px;font-weight:900}
+.host-showcase.phase-lobby>.primary-button.full-button:not(.restart-button){
+  grid-area:launch;
+  min-height:52px;
+  margin:0;
+  border:3px solid #17151e;
+  border-radius:13px;
+  background:#ff623e;
+  color:#211d29;
+  font-size:clamp(14px,1.2vw,18px);
+  box-shadow:4px 5px 0 #fff;
+}
+.host-showcase.phase-lobby>.empty-players{grid-area:guidance;align-self:center;margin:0;padding:0 5px;font-size:11px;line-height:1.3}
+.host-showcase.phase-lobby>.restart-button,
+.host-showcase.phase-lobby>.prototype-note{display:none}
+.host-showcase.phase-lobby>.success-note{grid-column:1/-1;margin:0;padding:7px 10px}
+@media(max-height:700px){
+  .host-showcase.phase-lobby{gap:5px 12px;padding:10px 14px}
+  .host-showcase.phase-lobby>.room-mode-switch{gap:10px;padding:14px 18px}
+  .host-showcase.phase-lobby>.players-box{padding:6px 9px}
+  .host-showcase.phase-lobby>.players-box>.player-row{padding:1px 0}
+  .host-showcase.phase-lobby>.primary-button.full-button:not(.restart-button){min-height:42px}
+}
+@media(max-width:700px){
+  .host-showcase.phase-lobby{grid-template-columns:minmax(0,1.05fr) minmax(260px,.95fr);gap:6px 10px;padding:10px}
+  .host-showcase.phase-lobby>.room-mode-switch{padding:13px;gap:10px}
+  .host-showcase.phase-lobby .room-mode-select{min-height:42px}
+  .host-showcase.phase-lobby .host-stage-copy span{display:none}
+  .host-showcase.phase-lobby .host-stage-metrics div{min-width:42px;padding:5px}
+}
+@media(max-width:560px){
+  .host-showcase.phase-lobby{
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:auto auto auto auto auto auto auto auto auto;
+    grid-template-areas:
+      "host-title"
+      "room-instruction"
+      "room-code"
+      "room-footer"
+      "host-status"
+      "game-select"
+      "players"
+      "game-settings"
+      "launch"
+      "guidance";
+    overflow-y:auto;
+    overscroll-behavior:contain;
+  }
+  .host-showcase.phase-lobby>.room-mode-switch{min-height:150px}
+  .host-showcase.phase-lobby>.players-box{min-height:100px;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .host-showcase.phase-lobby>.room-code span{width:clamp(38px,10vw,54px);height:clamp(46px,8vh,62px);font-size:clamp(30px,8vw,46px)}
+}
